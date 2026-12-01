@@ -186,6 +186,27 @@ test('the root icons browsers ask for are there', () => {
   for (const f of ['favicon.ico', 'apple-touch-icon.png']) assert.ok(fs.statSync(path.join(ROOT, f)).size > 0, f);
 });
 
+// The strip Safari on an iPhone shows above a page, with a View button for the
+// App Store, or Open where Mazi is installed. Only the pages that sell the app
+// carry it. /join and /santa have their own buttons and are meant to work with
+// no install, and the app opens the legal pages itself, where a strip offering
+// to open the app would be noise. Each page names its own campaign, banner_
+// beside the badges' site_, so App Analytics can tell the strip from the badge.
+test('the pages that sell the app carry the Smart App Banner, and no other page does', () => {
+  const selling = new Set(['home', 'feature', 'faq', 'compare']);
+  for (const { path: p, file, kind } of PAGES) {
+    const tag = meta(read(file), 'name', 'apple-itunes-app');
+    if (!selling.has(kind)) {
+      assert.equal(tag, undefined, `${file} should not carry the banner`);
+      continue;
+    }
+    const name = p === '/' ? 'home' : p.slice(1).replaceAll('-', '_');
+    assert.equal(tag, `app-id=6807159485, affiliate-data=pt=129389033&ct=banner_${name}`, file);
+    // The same campaign the page's own App Store badge uses, under its own prefix.
+    assert.ok(read(file).includes(`ct=site_${name}`), `${file} has no badge campaign to match`);
+  }
+});
+
 test('llms.txt links only to pages meant for search, and names every one of them', () => {
   const llms = read('llms.txt');
   const links = [...llms.matchAll(/\]\((https:\/\/meetmazi\.com[^)]*)\)/g)].map((m) => m[1]);
