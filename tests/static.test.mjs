@@ -132,10 +132,14 @@ for (const { file } of PAGES) {
     assert.deepEqual(lost, []);
   });
 
-  // Every store link names the page it sits on, so Play's referrer (which the
-  // app keeps per account, see the app's docs/install-source.sql) and App Store
-  // Connect's campaigns can tell the site's installs from a store search. The
-  // structured data in the head keeps the plain addresses.
+  // Every Play link names the page it sits on, so Play's referrer (which the
+  // app keeps per account, see the app's docs/install-source.sql) can tell the
+  // site's installs from a store search. The App Store links of the pages that
+  // sell the app share one campaign, site: App Store Connect lists a campaign
+  // only once five people have downloaded through it, and in three months no
+  // page reached five under a name of its own (2026-12-04), so the site's
+  // iPhone installs could not be seen at all. /santa and /join keep their own.
+  // The structured data in the head keeps the plain addresses.
   test(`${file}: store links carry the page's campaign`, () => {
     const links = hrefs(html).filter((h) => storeOf(h) !== null);
     if (links.length === 0) return;
@@ -145,7 +149,8 @@ for (const { file } of PAGES) {
       if (storeOf(h) === 'play') {
         assert.equal(h, `https://play.google.com/store/apps/details?id=com.mazi.family&referrer=utm_source%3D${campaign === 'invite' ? 'invite' : 'site'}%26utm_medium%3Dlink%26utm_campaign%3D${campaign}`);
       } else {
-        assert.equal(h, `https://apps.apple.com/app/apple-store/id6807159485?pt=129389033&ct=${campaign}&mt=8`);
+        const apple = campaign === 'invite' || campaign === 'site_santa' ? campaign : 'site';
+        assert.equal(h, `https://apps.apple.com/app/apple-store/id6807159485?pt=129389033&ct=${apple}&mt=8`);
       }
     }
   });
