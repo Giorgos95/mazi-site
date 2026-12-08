@@ -60,6 +60,16 @@ const REMOVED = {
     // Secret Santa's names and wishes, 2026-11-16.
     'Last updated: 12 November 2026',
     "Your data is kept for as long as your account exists. You can delete your account at any time from Settings → Delete account inside the app. See the account deletion page for what is removed and what is kept. If you signed in with Apple, deleting your account also revokes Mazí's access to your Apple ID."],
+  // The code is no longer shown after joining (2026-12-08): the same browser
+  // opens the match, and anyone else asks the organizer for a code.
+  'santa.html': ['Already joined? Open with your code',
+    'If you opened this before, the organizer may have changed your code.',
+    'This phone is not recognised. Enter your name and code to see your match.',
+    'Lost your code? Ask the organizer for a new one.',
+    'Your code',
+    'Keep it, a screenshot works. It opens your match from any phone or browser.',
+    "You're in. We could not show your code: ask the organizer for a new one before you change phone or browser.",
+    'The names are not drawn yet. Open this same link again when the organizer says they are.'],
 };
 
 // Which store a link goes to, tagged or not.

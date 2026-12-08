@@ -70,12 +70,6 @@
   text-decoration-thickness: 2px; text-underline-offset: 3px;
 }
 .form-note { font-weight: 700; }
-/* What to do with the code: the one line on the page nobody should miss. */
-.code-keep {
-  margin: 1rem 0 0; padding: 0.75rem 0.9rem; border-radius: 14px;
-  background: var(--hi); border: 2.5px solid var(--line);
-  color: var(--fg); font-weight: 700; font-size: 1.05rem; line-height: 1.45;
-}
 .santa-card .button + .form-note { margin-top: 1rem; }
 .santa-card .switch-form, #closed-code { margin: 1rem 0 0; }
 .notice {
@@ -138,7 +132,7 @@
   <p id="closed" class="notice" hidden>This Secret Santa is not taking new people right now.</p>
   <!-- Someone who joined in another browser still gets back in while the draw
        takes nobody new. -->
-  <p class="switch-form" id="closed-code" hidden><button class="more" id="closed-have-code" type="button">Already joined? Open with your code</button></p>
+  <p class="switch-form" id="closed-code" hidden><button class="more" id="closed-have-code" type="button">Already joined? Open with a code from the organizer</button></p>
 
   <!-- Before the draw, for a browser that has not joined. -->
   <form id="join" class="santa-card" novalidate hidden>
@@ -155,15 +149,15 @@
     <p id="join-note" class="form-note" role="alert" hidden></p>
     <!-- Someone who joined in another browser gets back in here, rather than
          joining again under a second name. -->
-    <p class="switch-form"><button class="more" id="have-code" type="button">Already joined? Open with your code</button></p>
+    <p class="switch-form"><button class="more" id="have-code" type="button">Already joined? Open with a code from the organizer</button></p>
   </form>
 
   <!-- A browser the draw does not know: back in with a name and its code, or,
        while the draw takes people, into the join form. -->
   <form id="recover" class="santa-card" novalidate hidden>
     <p id="too-late" class="form-note" hidden>The names are already drawn. Ask the organizer.</p>
-    <p id="changed" hidden>If you opened this before, the organizer may have changed your code.</p>
-    <p id="recover-intro">This phone is not recognised. Enter your name and code to see your match.</p>
+    <p id="changed" hidden>If you opened this before, the organizer may have given you a new code.</p>
+    <p id="recover-intro">This phone is not recognised. Ask the organizer for a code, then enter it with your name.</p>
     <label for="recover-name" id="recover-name-label">Your name</label>
     <div id="recover-names" class="names" role="group" aria-labelledby="recover-name-label" hidden></div>
     <input id="recover-name" type="text" maxlength="30" autocomplete="given-name" autocapitalize="words" enterkeyhint="next">
@@ -173,19 +167,15 @@
     <button class="button" id="recover-submit" type="submit">Open my match</button>
     <p class="switch-form" id="back-line" hidden><button class="more" id="no-code" type="button">Not joined yet? Add yourself</button></p>
   </form>
-  <p id="lost" class="note" hidden>Lost your code? Ask the organizer for a new one.</p>
+  <p id="lost" class="note" hidden>No code? Ask the organizer for one.</p>
 
-  <!-- In the draw, before it is drawn. The code shows once, right after joining. -->
+  <!-- In the draw, before it is drawn. The code santa_join makes is never
+       shown: this browser's key opens the match, and a browser the draw does
+       not know is told, on the code form, to ask the organizer for one
+       (2026-12-08, a code on this screen read as something the match needed). -->
   <section id="in" hidden>
     <h2 id="in-heading"></h2>
-    <div class="code-card" id="code-card" hidden>
-      <p class="label" id="code-label">Your code</p>
-      <p class="code" id="code"></p>
-      <p class="code-keep" id="code-keep">Keep it, a screenshot works. It opens your match from any phone or browser.</p>
-    </div>
-    <!-- A join the server took whose answer, with the code, never arrived. -->
-    <p id="code-lost" class="notice" hidden>You're in. We could not show your code: ask the organizer for a new one before you change phone or browser.</p>
-    <p id="waiting" class="note">The names are not drawn yet. Open this same link again when the organizer says they are.</p>
+    <p id="waiting" class="note">The names are not drawn yet. Open this same link again on this phone when the organizer says they are.</p>
   </section>
 
   <!-- After the draw: who this browser's person buys for. -->
@@ -298,24 +288,22 @@
       soFar: 'In so far: ',
       youreIn: "You're in, ",
       codeLabel: 'Your code',
-      keep: 'Keep it, a screenshot works. It opens your match from any phone or browser.',
-      waiting: 'The names are not drawn yet. Open this same link again when the organizer says they are.',
+      waiting: 'The names are not drawn yet. Open this same link again on this phone when the organizer says they are.',
       buying: ', you are buying a gift for',
       theirWishes: ' · gift preferences',
-      notRecognised: 'This phone is not recognised. Enter your name and code to see your match.',
+      notRecognised: 'This phone is not recognised. Ask the organizer for a code, then enter it with your name.',
       open: 'Open my match',
-      haveCode: 'Already joined? Open with your code',
+      haveCode: 'Already joined? Open with a code from the organizer',
       noCode: 'Not joined yet? Add yourself',
       wrong: 'That is not the right code.',
       left: function (n) { return n === 1 ? '1 try left.' : n + ' tries left.'; },
       locked: 'Too many wrong codes. Ask the organizer for a new one.',
-      lost: 'Lost your code? Ask the organizer for a new one.',
+      lost: 'No code? Ask the organizer for one.',
       reset: 'Your code was reset by the organizer.',
-      changed: 'If you opened this before, the organizer may have changed your code.',
+      changed: 'If you opened this before, the organizer may have given you a new code.',
       tooLate: 'The names are already drawn. Ask the organizer.',
       nameTaken: 'Someone already has that name. Add a letter.',
       badJoin: 'That name or gift preference was not accepted. Try plain letters.',
-      codeLost: "You're in. We could not show your code: ask the organizer for a new one before you change phone or browser.",
       notTaking: 'This Secret Santa is not taking new people right now.',
       failed: 'That did not work. Check your connection and try again.',
       retry: 'Try again',
@@ -341,24 +329,22 @@
       soFar: 'Μέχρι τώρα μπήκαν: ',
       youreIn: 'Μπήκατε, ',
       codeLabel: 'Ο κωδικός σας',
-      keep: 'Κρατήστε τον, αρκεί ένα στιγμιότυπο. Με αυτόν βλέπετε ποιος σας έτυχε από κάθε κινητό ή browser.',
-      waiting: 'Η κλήρωση δεν έχει γίνει ακόμα. Ανοίξτε ξανά αυτό το link όταν σας πει ο διοργανωτής.',
+      waiting: 'Η κλήρωση δεν έχει γίνει ακόμα. Ανοίξτε ξανά αυτό το link από αυτό το κινητό όταν σας πει ο διοργανωτής.',
       buying: ', παίρνετε δώρο για',
       theirWishes: ' · προτιμήσεις δώρου',
-      notRecognised: 'Αυτό το κινητό δεν αναγνωρίζεται. Γράψτε το όνομα και τον κωδικό σας για να δείτε ποιος σας έτυχε.',
+      notRecognised: 'Αυτό το κινητό δεν αναγνωρίζεται. Ζητήστε έναν κωδικό από τον διοργανωτή και γράψτε τον μαζί με το όνομά σας.',
       open: 'Άνοιγμα',
-      haveCode: 'Έχετε ήδη μπει; Ανοίξτε με τον κωδικό σας',
+      haveCode: 'Έχετε ήδη μπει; Ανοίξτε με κωδικό από τον διοργανωτή',
       noCode: 'Δεν έχετε μπει ακόμα; Προσθέστε το όνομά σας',
       wrong: 'Ο κωδικός δεν είναι σωστός.',
       left: function (n) { return n === 1 ? 'Απομένει 1 προσπάθεια.' : 'Απομένουν ' + n + ' προσπάθειες.'; },
       locked: 'Πολλοί λάθος κωδικοί. Ζητήστε νέο από τον διοργανωτή.',
-      lost: 'Χάσατε τον κωδικό; Ζητήστε νέο από τον διοργανωτή.',
+      lost: 'Δεν έχετε κωδικό; Ζητήστε έναν από τον διοργανωτή.',
       reset: 'Ο διοργανωτής άλλαξε τον κωδικό σας.',
-      changed: 'Αν το είχατε ανοίξει πριν, ο διοργανωτής ίσως άλλαξε τον κωδικό σας.',
+      changed: 'Αν το είχατε ανοίξει πριν, ο διοργανωτής ίσως σας έδωσε νέο κωδικό.',
       tooLate: 'Η κλήρωση έχει ήδη γίνει. Ρωτήστε τον διοργανωτή.',
       nameTaken: 'Υπάρχει ήδη αυτό το όνομα. Προσθέστε ένα γράμμα.',
       badJoin: 'Αυτό το όνομα ή η προτίμηση δώρου δεν έγινε δεκτό. Δοκιμάστε με απλά γράμματα.',
-      codeLost: 'Μπήκατε. Δεν μπορέσαμε να δείξουμε τον κωδικό σας: ζητήστε νέο από τον διοργανωτή πριν αλλάξετε κινητό ή browser.',
       notTaking: 'Αυτό το Secret Santa δεν δέχεται νέα άτομα αυτή τη στιγμή.',
       failed: 'Κάτι δεν πήγε καλά. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.',
       retry: 'Δοκιμάστε ξανά',
@@ -398,12 +384,9 @@
     say('have-code', w.haveCode);
     say('closed-have-code', w.haveCode);
     say('no-code', w.noCode);
-    say('code-lost', w.codeLost);
     say('too-late', w.tooLate);
     say('changed', w.changed);
     say('lost', w.lost);
-    say('code-label', w.codeLabel);
-    say('code-keep', w.keep);
     say('waiting', w.waiting);
     say('own-wishes-label', w.wishes);
     say('own-add', w.add);
@@ -537,14 +520,12 @@
 
   var main = $('santa');
   var last = null;      // the latest answer of santa_page that showed a draw
-  var code = null;      // the code from santa_join, shown once and kept nowhere
   var tooLate = false;  // a join that met a draw already drawn
   var returning = false; // the join form swapped for the code form by "Already joined?"
   // The join form asked for by "Not joined yet?" over a stored key the server
   // no longer knows: the organizer removed that person (there is no rename,
-  // so a mistyped name is removed and added again), and their code went with them.
+  // so a mistyped name is removed and added again), and their place went with them.
   var joining = false;
-  var codeLost = false;   // a join that landed though its answer, and the code in it, was lost
   // The join form's key: made on its first submit and sent again by every
   // retry, so a join that landed with its answer lost is found, not repeated.
   var pendingKey = null;
@@ -585,17 +566,13 @@
     shown('recover-intro', view === 'recover');
     nameChips(codeForm ? page.people : []);
     shown('back-line', codeForm && s === 'open' && !!page.can_join);
-    shown('lost', codeForm);
+    // The sentence above the form already says to ask the organizer.
+    shown('lost', view === 'returning');
     shown('changed', view === 'recover' && known);
     shown('too-late', view === 'recover' && tooLate);
 
     shown('in', view === 'waiting');
-    if (view === 'waiting') {
-      say('in-heading', w.youreIn + me.name);
-      if (code !== null) say('code', code);
-      shown('code-card', code !== null);
-    }
-    shown('code-lost', view === 'waiting' && codeLost && code === null);
+    if (view === 'waiting') say('in-heading', w.youreIn + me.name);
 
     shown('match', view === 'match');
     // Keep it in Mazí: only a phone can have the app to keep it in.
@@ -700,8 +677,8 @@
   // A join whose answer never came may still have landed, and a retry with
   // the same key is answered bad_input, since a key holds one person. Either
   // way santa_page, asked with that key, says whether this browser is in now:
-  // then the key is kept and the waiting state shows, saying the code, which
-  // was in the lost answer, could not be shown. Otherwise `words` are said.
+  // then the key is kept and the waiting state shows, as after a join whose
+  // answer arrived. Otherwise `words` are said.
   function joinLandedOrSay(key, words) {
     var button = $('join-submit');
     call('santa_page', { p_token: token, p_key: key }).then(function (page) {
@@ -710,8 +687,6 @@
         keepKey(key);
         pendingKey = null;
         joining = false;
-        code = null;
-        codeLost = true;
         button.disabled = false;
         last = page;
         render(page);
@@ -737,12 +712,11 @@
     button.disabled = true;
     shown('join-note', false);
     call('santa_join', { p_token: token, p_name: name, p_wishes: wishes, p_key: key }).then(function (r) {
-      if (r.ok === true && isText(r.code)) {
+      if (r.ok === true) {
         button.disabled = false;
         keepKey(key);
         pendingKey = null;
         joining = false;
-        code = r.code;
         var page = {};
         for (var k in last) page[k] = last[k];
         page.people = last.people.concat(name);

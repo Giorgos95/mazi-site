@@ -1,5 +1,6 @@
-// The Secret Santa page: people in a draw join, get a code and, after the
-// organizer draws in the Mazí app, see who they buy for. Every answer here
+// The Secret Santa page: people in a draw join and, after the organizer draws
+// in the Mazí app, see who they buy for on the same browser, or on another
+// one with a code the organizer gives them. Every answer here
 // comes from a fetch stub put in place before the page's own script runs, so
 // nothing reaches Supabase; the functions themselves are proven in the app
 // repo (docs/santa-probe.mjs, docs/santa-page-probe.mjs).
@@ -172,7 +173,7 @@ test('the inputs hold what the server takes', async () => {
   });
 });
 
-test('joining sends the name, the wishes and a new key, keeps the key and shows the code', async () => {
+test('joining sends the name, the wishes and a new key, keeps the key and never shows the code', async () => {
   await withPage(URL_, stub({ santa_page: draw(), santa_join: { ok: true, code: '4821' } }), async (page) => {
     assert.ok(await waitFor(() => visible(page, 'join')));
     await type(page, 'join-name', '  Petros ');
@@ -180,22 +181,19 @@ test('joining sends the name, the wishes and a new key, keeps the key and shows 
     await page.click('#join-add');
     await type(page, 'join-wish-2', '  ');
     await page.click('#join-submit');
-    assert.ok(await waitFor(() => visible(page, 'code-card')));
+    assert.ok(await waitFor(async () => (await state(page)) === 'waiting'));
     const join = (await calls(page)).find((c) => c.fn === 'santa_join');
     assert.equal(join.args.p_token, TOKEN);
     assert.equal(join.args.p_name, 'Petros');
     assert.deepEqual(join.args.p_wishes, ['A good book']);
     assert.match(join.args.p_key, HEX64);
     assert.equal(await stored(page), join.args.p_key);
-    assert.equal(await text(page, 'code'), '4821');
     assert.equal(await text(page, 'in-heading'), "You're in, Petros");
-    assert.match(await text(page, 'code-card'), /Keep it, a screenshot works\. It opens your match from any phone or browser\./);
-    // The line about the code is body-coloured and bold, never the small grey note.
-    assert.deepEqual(
-      await page.eval(`(() => { const s = getComputedStyle(document.getElementById('code-keep')); const fg = getComputedStyle(document.body).color; return [Number(s.fontWeight) >= 700, s.color === fg]; })()`),
-      [true, true]
-    );
+    // The code the server made is shown nowhere: this browser's key opens the
+    // match, and a code on this screen read as something the match needed.
+    assert.ok(!(await page.eval(`document.body.textContent`)).includes('4821'));
     assert.ok(await visible(page, 'waiting'));
+    assert.equal(await text(page, 'waiting'), 'The names are not drawn yet. Open this same link again on this phone when the organizer says they are.');
     assert.equal(await text(page, 'people'), 'In so far: Eleni, Nikos, Petros');
     assert.ok(!(await visible(page, 'join')));
     // The code is shown once and kept nowhere.
@@ -229,7 +227,7 @@ test('name taken leaves the way back in right under the words', async () => {
     await page.click('#join-submit');
     assert.ok(await waitFor(() => visible(page, 'join-note')));
     assert.ok(await visible(page, 'have-code'));
-    assert.equal(await text(page, 'have-code'), 'Already joined? Open with your code');
+    assert.equal(await text(page, 'have-code'), 'Already joined? Open with a code from the organizer');
     // Next in the page after the words: nothing stands between them.
     assert.equal(await page.eval(`document.getElementById('join-note').nextElementSibling.contains(document.getElementById('have-code'))`), true);
   });
@@ -244,6 +242,8 @@ test('Already joined? swaps the join form for the code form, and back', async ()
     assert.ok(await visible(page, 'recover'));
     assert.ok(!(await visible(page, 'join')));
     assert.ok(!(await visible(page, 'recover-intro')), 'not the "not recognised" sentence');
+    assert.ok(await visible(page, 'lost'));
+    assert.equal(await text(page, 'lost'), 'No code? Ask the organizer for one.');
     assert.ok(!(await visible(page, 'changed')));
     assert.equal(await page.eval(`document.getElementById('recover-name').value`), 'Petros');
     assert.equal(await text(page, 'no-code'), 'Not joined yet? Add yourself');
@@ -337,7 +337,6 @@ test('a right code before the draw keeps the new key and shows the waiting state
     assert.equal(await stored(page), open.args.p_key);
     assert.equal(await text(page, 'in-heading'), "You're in, Petros");
     assert.ok(await visible(page, 'waiting'));
-    assert.ok(!(await visible(page, 'code-card')), 'no new code');
     assert.ok(await visible(page, 'own'));
     assert.equal(await page.eval(`document.getElementById('own-wish-1').value`), 'A good book');
     assert.ok(!(await visible(page, 'join')));
@@ -349,14 +348,14 @@ test('a right code before the draw keeps the new key and shows the waiting state
 test('the line about a changed code reads Greek in Greek', async () => {
   await withPage(`${URL_}&lang=el`, stub({ santa_page: draw({ state: 'drawn', can_join: false }) }, { stored: KEY }), async (page) => {
     assert.ok(await waitFor(() => visible(page, 'changed')));
-    assert.equal(await text(page, 'changed'), 'Αν το είχατε ανοίξει πριν, ο διοργανωτής ίσως άλλαξε τον κωδικό σας.');
+    assert.equal(await text(page, 'changed'), 'Αν το είχατε ανοίξει πριν, ο διοργανωτής ίσως σας έδωσε νέο κωδικό.');
   });
 });
 
 test('the way back in reads Greek in Greek', async () => {
   await withPage(`${URL_}&lang=el`, stub({ santa_page: draw() }), async (page) => {
     assert.ok(await waitFor(() => visible(page, 'join')));
-    assert.equal(await text(page, 'have-code'), 'Έχετε ήδη μπει; Ανοίξτε με τον κωδικό σας');
+    assert.equal(await text(page, 'have-code'), 'Έχετε ήδη μπει; Ανοίξτε με κωδικό από τον διοργανωτή');
     await page.click('#have-code');
     assert.equal(await text(page, 'no-code'), 'Δεν έχετε μπει ακόμα; Προσθέστε το όνομά σας');
   });
@@ -404,7 +403,7 @@ test('a join retried after a lost answer sends the same key', async () => {
   });
 });
 
-test('a join that landed though its answer was lost shows the waiting state, saying the code could not be shown', async () => {
+test('a join that landed though its answer was lost shows the waiting state, as any join does', async () => {
   for (const answer of ['fail', { ok: false, reason: 'bad_input' }]) {
     const table = { santa_page: [draw(), draw({ people: ['Eleni', 'Nikos', 'Petros'], me: me({ wishes: [] }) })], santa_join: answer };
     await withPage(URL_, stub(table), async (page) => {
@@ -417,10 +416,7 @@ test('a join that landed though its answer was lost shows the waiting state, say
       assert.equal(ask.args.p_key, join.args.p_key);
       assert.equal(await stored(page), join.args.p_key);
       assert.equal(await text(page, 'in-heading'), "You're in, Petros");
-      assert.ok(!(await visible(page, 'code-card')));
-      assert.ok(await visible(page, 'code-lost'));
-      assert.equal(await text(page, 'code-lost'),
-        "You're in. We could not show your code: ask the organizer for a new one before you change phone or browser.");
+      assert.ok(await visible(page, 'waiting'));
       assert.ok(!(await visible(page, 'join')));
       assert.ok(!(await visible(page, 'join-note')));
       assert.deepEqual(page.errors, []);
@@ -431,9 +427,8 @@ test('a join that landed though its answer was lost shows the waiting state, say
     assert.ok(await waitFor(() => visible(page, 'join')));
     await type(page, 'join-name', 'Petros');
     await page.click('#join-submit');
-    assert.ok(await waitFor(() => visible(page, 'code-lost')));
-    assert.equal(await text(page, 'code-lost'),
-      'Μπήκατε. Δεν μπορέσαμε να δείξουμε τον κωδικό σας: ζητήστε νέο από τον διοργανωτή πριν αλλάξετε κινητό ή browser.');
+    assert.ok(await waitFor(async () => (await state(page)) === 'waiting'));
+    assert.equal(await text(page, 'in-heading'), 'Μπήκατε, Petros');
   });
 });
 
@@ -448,7 +443,7 @@ test('a join refused as bad input says the name or wish was not accepted, not th
     assert.ok(await visible(page, 'join'));
     assert.equal(await page.eval(`document.getElementById('join-submit').disabled`), false);
     assert.equal(await stored(page), null);
-    assert.ok(!(await visible(page, 'code-lost')));
+    assert.notEqual(await state(page), 'waiting');
   });
   await withPage(`${URL_}&lang=el`, stub(table), async (page) => {
     assert.ok(await waitFor(() => visible(page, 'join')));
@@ -478,7 +473,7 @@ test('an open draw that takes nobody new says so, and still lets someone who joi
     assert.equal(await text(page, 'closed'), 'This Secret Santa is not taking new people right now.');
     assert.ok(!(await visible(page, 'join')));
     assert.ok(await visible(page, 'closed-code'));
-    assert.equal(await text(page, 'closed-have-code'), 'Already joined? Open with your code');
+    assert.equal(await text(page, 'closed-have-code'), 'Already joined? Open with a code from the organizer');
     await page.click('#closed-have-code');
     assert.equal(await state(page), 'returning');
     assert.ok(await visible(page, 'recover'));
@@ -493,7 +488,7 @@ test('an open draw that takes nobody new says so, and still lets someone who joi
   });
   await withPage(`${URL_}&lang=el`, stub({ santa_page: draw({ can_join: false }) }), async (page) => {
     assert.ok(await waitFor(() => visible(page, 'closed-code')));
-    assert.equal(await text(page, 'closed-have-code'), 'Έχετε ήδη μπει; Ανοίξτε με τον κωδικό σας');
+    assert.equal(await text(page, 'closed-have-code'), 'Έχετε ήδη μπει; Ανοίξτε με κωδικό από τον διοργανωτή');
   });
 });
 
@@ -502,8 +497,7 @@ test('before the draw, a browser that joined waits and can change its wishes', a
   await withPage(URL_, stub(table, { stored: KEY }), async (page) => {
     assert.ok(await waitFor(() => visible(page, 'waiting')));
     assert.equal(await text(page, 'in-heading'), "You're in, Petros");
-    assert.equal(await text(page, 'waiting'), 'The names are not drawn yet. Open this same link again when the organizer says they are.');
-    assert.ok(!(await visible(page, 'code-card')));
+    assert.equal(await text(page, 'waiting'), 'The names are not drawn yet. Open this same link again on this phone when the organizer says they are.');
     assert.ok(!(await visible(page, 'join')));
     assert.equal((await calls(page))[0].args.p_key, KEY);
     assert.equal(await page.eval(`document.getElementById('own-wish-1').value`), 'A good book');
@@ -598,8 +592,8 @@ test('after the draw a browser nobody knows gets the name and code form', async 
   };
   await withPage(URL_, stub(table), async (page) => {
     assert.ok(await waitFor(() => visible(page, 'recover')));
-    assert.equal(await text(page, 'recover-intro'), 'This phone is not recognised. Enter your name and code to see your match.');
-    assert.equal(await text(page, 'lost'), 'Lost your code? Ask the organizer for a new one.');
+    assert.equal(await text(page, 'recover-intro'), 'This phone is not recognised. Ask the organizer for a code, then enter it with your name.');
+    assert.ok(!(await visible(page, 'lost')), 'the sentence above the form already says it');
     assert.ok(!(await visible(page, 'join')));
     assert.ok(!(await visible(page, 'changed')));
     await type(page, 'recover-name', 'Petros');
@@ -665,7 +659,7 @@ test('a stored key the server no longer knows gets the code form, with a line ab
     await withPage(URL_, stub(table, { stored: KEY }), async (page) => {
       assert.ok(await waitFor(() => visible(page, 'recover')), state);
       assert.ok(await visible(page, 'changed'), state);
-      assert.equal(await text(page, 'changed'), 'If you opened this before, the organizer may have changed your code.');
+      assert.equal(await text(page, 'changed'), 'If you opened this before, the organizer may have given you a new code.');
       assert.ok(!(await visible(page, 'join')), state);
       // While the draw takes people, the way to the join form is offered too.
       assert.equal(await visible(page, 'back-line'), state === 'open', state);
@@ -697,12 +691,11 @@ test('a removed person joins again from the same browser, and the new key replac
     assert.ok(!(await visible(page, 'recover')));
     await type(page, 'join-name', 'Petros');
     await page.click('#join-submit');
-    assert.ok(await waitFor(() => visible(page, 'code-card')));
+    assert.ok(await waitFor(async () => (await state(page)) === 'waiting'));
     const join = (await calls(page)).find((c) => c.fn === 'santa_join');
     assert.match(join.args.p_key, HEX64);
     assert.notEqual(join.args.p_key, KEY);
     assert.equal(await stored(page), join.args.p_key);
-    assert.equal(await text(page, 'code'), '7310');
     assert.equal(await text(page, 'in-heading'), "You're in, Petros");
     assert.deepEqual(page.errors, []);
   });
@@ -798,8 +791,8 @@ test('?lang=el, and a phone set to Greek, read the page in Greek', async () => {
     assert.ok(await waitFor(() => visible(page, 'join')));
     await type(page, 'join-name', 'Petros');
     await page.click('#join-submit');
-    assert.ok(await waitFor(() => visible(page, 'code-card')));
-    assert.equal(await text(page, 'code-keep'), 'Κρατήστε τον, αρκεί ένα στιγμιότυπο. Με αυτόν βλέπετε ποιος σας έτυχε από κάθε κινητό ή browser.');
+    assert.ok(await waitFor(async () => (await state(page)) === 'waiting'));
+    assert.equal(await text(page, 'waiting'), 'Η κλήρωση δεν έχει γίνει ακόμα. Ανοίξτε ξανά αυτό το link από αυτό το κινητό όταν σας πει ο διοργανωτής.');
   });
   const table = { santa_page: draw({ state: 'drawn', can_join: false, me: me({ match: MATCH }) }) };
   await withPage(`${URL_}&lang=el`, stub(table, { stored: KEY }), async (page) => {
@@ -810,7 +803,7 @@ test('?lang=el, and a phone set to Greek, read the page in Greek', async () => {
   const wrong = { santa_page: draw({ state: 'drawn', can_join: false }), santa_open: { ok: false, reason: 'wrong', left: 3 } };
   await withPage(`${URL_}&lang=el`, stub(wrong), async (page) => {
     assert.ok(await waitFor(() => visible(page, 'recover')));
-    assert.equal(await text(page, 'recover-intro'), 'Αυτό το κινητό δεν αναγνωρίζεται. Γράψτε το όνομα και τον κωδικό σας για να δείτε ποιος σας έτυχε.');
+    assert.equal(await text(page, 'recover-intro'), 'Αυτό το κινητό δεν αναγνωρίζεται. Ζητήστε έναν κωδικό από τον διοργανωτή και γράψτε τον μαζί με το όνομά σας.');
     assert.equal(await text(page, 'recover-submit'), 'Άνοιγμα');
     await type(page, 'recover-name', 'Petros');
     await type(page, 'recover-code', '1111');
@@ -837,8 +830,7 @@ test('a private tab whose storage throws still joins and keeps its key for the v
     assert.ok(await waitFor(() => visible(page, 'join')));
     await type(page, 'join-name', 'Petros');
     await page.click('#join-submit');
-    assert.ok(await waitFor(() => visible(page, 'code-card')));
-    assert.equal(await text(page, 'code'), '0042');
+    assert.ok(await waitFor(async () => (await state(page)) === 'waiting'));
     await type(page, 'own-wish-1', 'Tea');
     await page.click('#own-save');
     assert.ok(await waitFor(async () => (await calls(page)).some((c) => c.fn === 'santa_set_wishes')));
