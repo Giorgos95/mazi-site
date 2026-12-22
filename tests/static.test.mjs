@@ -59,7 +59,11 @@ const REMOVED = {
     'Last updated: 11 November 2026',
     // Secret Santa's names and wishes, 2026-11-16.
     'Last updated: 12 November 2026',
-    "Your data is kept for as long as your account exists. You can delete your account at any time from Settings → Delete account inside the app. See the account deletion page for what is removed and what is kept. If you signed in with Apple, deleting your account also revokes Mazí's access to your Apple ID."],
+    "Your data is kept for as long as your account exists. You can delete your account at any time from Settings → Delete account inside the app. See the account deletion page for what is removed and what is kept. If you signed in with Apple, deleting your account also revokes Mazí's access to your Apple ID.",
+    // Messages written to us from inside the app (app 0081), 2026-12-22.
+    'Last updated: 16 November 2026',
+    'Resend for the emails we send you: sign-up codes, password resets, the welcome and trial notices. It receives your email address, your name and what each email says.',
+    "Your data is kept for as long as your account exists. You can delete your account at any time from Settings → Delete account inside the app. See the account deletion page for what is removed and what is kept. If you signed in with Apple, deleting your account also revokes Mazí's access to your Apple ID. Which screens you opened and the errors the app ran into are kept for 180 days, and deleting your account deletes the ones tied to it."],
   // The code is no longer shown after joining (2026-12-08): the same browser
   // opens the match, and anyone else asks the organizer for a code.
   'santa.html': ['Already joined? Open with your code',
