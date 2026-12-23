@@ -76,6 +76,47 @@ const REMOVED = {
     'The names are not drawn yet. Open this same link again when the organizer says they are.'],
 };
 
+// The start now offer (app 0082, switched on 2026-12-23): a household made on
+// Android has 14 days without a plan and one made on iPhone has 30, so the day
+// count left every sentence that cannot be right for both, and the FAQ says
+// what a plan started during the trial is.
+const TRIAL_WORDS = {
+  'index.html': [
+    "Free for 30 days. One subscription covers the whole household.",
+    "Free for 30 days. After that, one subscription covers everyone you invite."],
+  'faq.html': [
+    "No. Mazí has a 30-day free trial with every feature unlocked, and after that it needs a subscription. There is no free plan, and there are no ads.",
+    "A monthly plan and a yearly plan, after the 30-day free trial, and one covers the whole household. In the US the yearly plan is $28.99, which comes to $2.42 a month, and the monthly plan is $3.49, on the App Store and Google Play. Prices differ by country, and the app shows yours before you subscribe. On Android there is also Lifetime: one payment instead of a subscription, at the price the app shows.",
+    "No. The trial starts when you create your account, needs no payment details, and never turns into a paid subscription by itself.",
+    "Mazí has no ads and no free version: a 30-day free trial, then one subscription for the household. Everyone has their own account, the shopping list carries photos and works with no signal, and tasks can be left for anyone. Cozi has a free version with ads, a web version and read-only feeds from other calendars. The Mazí and Cozi comparison has the details.",
+    "30 days free with everything unlocked, no card needed. After that, one subscription covers everyone you invite."],
+  'chores.html': [
+    "Free for 30 days. One subscription covers the whole household.",
+    "Mazí has a 30-day free trial with everything unlocked, and no card needed. After that, one subscription covers the whole household, up to eight people. The questions page has the details.",
+    "30 days free with everything unlocked, no card needed. After that, one subscription covers everyone you invite."],
+  'family-calendar.html': [
+    "Free for 30 days. One subscription covers the whole household.",
+    "Mazí has a 30-day free trial with everything unlocked, and no card needed. After that, one subscription covers the whole household, up to eight people. The questions page has the details.",
+    "30 days free with everything unlocked, no card needed. After that, one subscription covers everyone you invite."],
+  'meal-planner.html': [
+    "Free for 30 days. One subscription covers the whole household.",
+    "Mazí has a 30-day free trial with everything unlocked, and no card needed. After that, one subscription covers the whole household, up to eight people. The questions page has the details.",
+    "30 days free with everything unlocked, no card needed. After that, one subscription covers everyone you invite."],
+  'shopping-list.html': [
+    "Free for 30 days. One subscription covers the whole household.",
+    "Mazí has a 30-day free trial with everything unlocked, and no card needed. After that, one subscription covers the whole household, up to eight people. The questions page has the details.",
+    "30 days free with everything unlocked, no card needed. After that, one subscription covers everyone you invite."],
+  'cozi-alternative.html': [
+    "No ads at all, and a 30-day free trial with every feature and no card. It never turns into a paid subscription by itself.",
+    "No. Mazí has a 30-day free trial with everything unlocked and no card needed. After that, one subscription covers the whole household. In the US it is $28.99 a year, which comes to $2.42 a month, or $3.49 month to month. There is no free version, and there are no ads.",
+    "30 days free with everything unlocked, no card needed. After that, one subscription covers everyone you invite."],
+  'terms.html': [
+    "Last updated: 10 December 2026",
+    "New accounts get a 30 day free trial with every feature unlocked. It starts when you create your account, needs no payment details, and does not turn into a paid subscription by itself. The trial belongs to you as a person, so it does not restart by leaving a household and joining another one.",
+    "Payment is charged to your App Store or Google Play account when you confirm the purchase."],
+};
+for (const [file, blocks] of Object.entries(TRIAL_WORDS)) REMOVED[file] = [...(REMOVED[file] ?? []), ...blocks];
+
 // Which store a link goes to, tagged or not.
 function storeOf(href) {
   if (href.startsWith('https://play.google.com/store/apps/details?id=com.mazi.family')) return 'play';
