@@ -63,7 +63,15 @@ const REMOVED = {
     // Messages written to us from inside the app (app 0081), 2026-12-22.
     'Last updated: 16 November 2026',
     'Resend for the emails we send you: sign-up codes, password resets, the welcome and trial notices. It receives your email address, your name and what each email says.',
-    "Your data is kept for as long as your account exists. You can delete your account at any time from Settings → Delete account inside the app. See the account deletion page for what is removed and what is kept. If you signed in with Apple, deleting your account also revokes Mazí's access to your Apple ID. Which screens you opened and the errors the app ran into are kept for 180 days, and deleting your account deletes the ones tied to it."],
+    "Your data is kept for as long as your account exists. You can delete your account at any time from Settings → Delete account inside the app. See the account deletion page for what is removed and what is kept. If you signed in with Apple, deleting your account also revokes Mazí's access to your Apple ID. Which screens you opened and the errors the app ran into are kept for 180 days, and deleting your account deletes the ones tied to it.",
+    // Assistants left the app and their server was taken down, 2026-12-26.
+    'Last updated: 22 December 2026',
+    'Assistants you connect',
+    "In Settings you can create a key that lets an AI assistant of your choice (for example Meta Muse or Claude) read and change your household's shopping list, tasks and calendar as you. Creating the key is your decision and your instruction; Mazí sends nothing to any assistant on its own. What an assistant does with the data it reads is governed by that assistant's own privacy policy. You can remove a key in Settings at any time, and it stops working immediately."],
+  // The same, from the terms.
+  'terms.html': [
+    'Last updated: 23 December 2026',
+    'Assistant keys. A key you create for an AI assistant acts with your permissions. Keep it private, remove it in Settings if you no longer use the assistant, and remember that anything the assistant adds is visible to the whole household.'],
   // The code is no longer shown after joining (2026-12-08): the same browser
   // opens the match, and anyone else asks the organizer for a code.
   'santa.html': ['Already joined? Open with your code',
