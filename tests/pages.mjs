@@ -1,5 +1,7 @@
 // Every page of the new site, for the checks that run over all of them.
-// Each task appends the pages it builds: { path, file, kind, pose?, prop? }.
+// Each task appends the pages it builds: { path, file, kind, pose?, prop?, lang? }.
+// lang is 'el' for the Greek pages in el/, each the Greek of the page named the
+// same at the root; every other page is in English.
 export const PAGES = [
   { path: '/privacy', file: 'privacy.html', kind: 'legal' },
   { path: '/terms', file: 'terms.html', kind: 'legal' },
@@ -14,6 +16,12 @@ export const PAGES = [
   { path: '/santa', file: 'santa.html', kind: 'join', pose: 'joy' },
   { path: '/nope/deeper', file: '404.html', kind: '404', pose: 'dizzy' },
   { path: '/', file: 'index.html', kind: 'home' },
+  { path: '/el/shopping-list', file: 'el/shopping-list.html', kind: 'feature', pose: 'push', prop: 'trolley', lang: 'el' },
+  { path: '/el/chores', file: 'el/chores.html', kind: 'feature', pose: 'strain', prop: 'tower', lang: 'el' },
+  { path: '/el/meal-planner', file: 'el/meal-planner.html', kind: 'feature', pose: 'stir', prop: 'pot', lang: 'el' },
+  { path: '/el/family-calendar', file: 'el/family-calendar.html', kind: 'feature', pose: 'awake', prop: 'thoughts', lang: 'el' },
+  { path: '/el/faq', file: 'el/faq.html', kind: 'faq', pose: 'surprised', lang: 'el' },
+  { path: '/el/', file: 'el/index.html', kind: 'home', lang: 'el' },
 ];
 
 // The inline script at the top of every page's <head>. It picks day, or

@@ -51,7 +51,7 @@ export function startServer({ port = 0, fixtures = false, host = '127.0.0.1' } =
       return file.startsWith(FIXTURES + path.sep) && isFile(file) ? file : null;
     }
     if (ignored.includes(pathname.split('/')[1])) return null;
-    const rel = pathname === '/' ? '/index.html' : pathname;
+    const rel = pathname.endsWith('/') ? pathname + 'index.html' : pathname;
     for (const file of [path.join(ROOT, rel), path.join(ROOT, rel + '.html')]) {
       // Never serve anything outside the repo.
       if (file.startsWith(ROOT + path.sep) && isFile(file)) return file;
@@ -82,6 +82,13 @@ export function startServer({ port = 0, fixtures = false, host = '127.0.0.1' } =
 
     if (redirects.has(pathname)) {
       res.writeHead(301, { Location: redirects.get(pathname) });
+      return res.end();
+    }
+    // A folder's page has one address, with the slash: /el/, not /el or /el/index.html.
+    const folder = pathname.replace(/\/index(\.html)?$/, '');
+    if (folder && !folder.endsWith('/') && !ignored.includes(folder.split('/')[1]) && !folder.startsWith('/__test')
+      && isFile(path.join(ROOT, folder, 'index.html'))) {
+      res.writeHead(307, { Location: folder + '/' });
       return res.end();
     }
     const file = resolve(pathname);

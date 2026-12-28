@@ -1,16 +1,55 @@
 // The homepage's own moving parts: the í waving beside the Today screen, the
 // family chat landing in its places in Mazí, and the family spelling Mazí at
-// the end. site-1.js does the rest (the switch, the rise-ins, and the í in
+// the end. site-2.js does the rest (the switch, the rise-ins, and the í in
 // each feature row). Each part is one function that does nothing when its
 // section is missing.
 //
 // Like the stylesheet, the name carries a number: a change that must reach
-// every visitor at once goes in a new file, home-2.js.
+// every visitor at once goes in a new file, home-3.js.
+//
+// Everything the page says from here is in WORDS, in English and in Greek
+// (the Greek homepage is el/index.html).
 
-import { Buddy, iSvg, letterSvg, dressLetter, startLooking, TEAL } from './mascot-1.js';
+import { Buddy, iSvg, letterSvg, dressLetter, startLooking, TEAL, GREEK } from './mascot-2.js';
 
-// What the hero í does when tapped, in turn.
-const HERO_REACTIONS = [['joy', 'hi! 👋'], ['cheeky', 'hehe'], ['phone', 'checking the list…'], ['surprised', 'oh! you again']];
+const WORDS = GREEK ? {
+  // What the hero í says when tapped, in turn, and when something happens.
+  hero: ['γεια! 👋', 'χιχι', 'κοιτάω τη λίστα…', 'α! πάλι εσείς'],
+  badge: 'ναι! αυτό!',
+  night: 'ώρα για ύπνο κιόλας;',
+  day: 'καλημέρα! ☀️',
+  // The problem: the button, and the í beside the chat.
+  sort: 'Δείτε το στο Mazí',
+  back: 'Πίσω στο chat',
+  help: 'βοήθεια…',
+  watch: 'κοιτάξτε',
+  sorted: 'τώρα μάλιστα 😌',
+  undone: 'όχι πάλι…',
+  tapSorted: 'πολύ καλύτερα.',
+  tapUnsorted: 'πατήστε το κουμπί 🥺',
+  // The family: what each letter says when picked, and the week's title.
+  lines: { Maria: 'συνάντηση γονέων, μην ξεχαστώ', George: 'σήμερα τα σκουπίδια είναι δικά μου', Sofia: 'το σάββατο ποδόσφαιρο!!' },
+  week: { Maria: 'Η εβδομάδα της Μαρίας', George: 'Η εβδομάδα του Γιώργου', Sofia: 'Η εβδομάδα της Σοφίας' },
+  everyone: 'Αυτή την εβδομάδα, όλοι',
+} : {
+  hero: ['hi! 👋', 'hehe', 'checking the list…', 'oh! you again'],
+  badge: 'yes! that one!',
+  night: 'is it bedtime already?',
+  day: 'good morning! ☀️',
+  sort: 'Show me in Mazí',
+  back: 'Back to the chat',
+  help: 'help…',
+  watch: 'watch this',
+  sorted: "that's better 😌",
+  undone: 'oh no, not again',
+  tapSorted: 'much better.',
+  tapUnsorted: 'press the button 🥺',
+  lines: { Maria: 'parents’ evening, don’t let me forget', George: 'bins are mine today', Sofia: 'football on saturday!!' },
+  week: { Maria: 'Maria’s week', George: 'George’s week', Sofia: 'Sofia’s week' },
+  everyone: 'This week, everyone',
+};
+// The pose that goes with each of WORDS.hero.
+const HERO_POSES = ['joy', 'cheeky', 'phone', 'surprised'];
 const STARS = 26;
 
 // Restarts a hop on something that may be hopping already.
@@ -34,10 +73,10 @@ export function setupHero() {
 
   let turn = 0;
   el.addEventListener('click', () => {
-    const [pose, text] = HERO_REACTIONS[turn++ % HERO_REACTIONS.length];
-    buddy.act(pose, 1600, text);
+    const n = turn++ % HERO_POSES.length;
+    buddy.act(HERO_POSES[n], 1600, WORDS.hero[n]);
   });
-  hero.querySelector('.badges')?.addEventListener('mouseenter', () => buddy.act('joy', 1400, 'yes! that one!'));
+  hero.querySelector('.badges')?.addEventListener('mouseenter', () => buddy.act('joy', 1400, WORDS.badge));
   // A hop takes over from the idle hop; dropping the class afterwards lets
   // the idle hop come back.
   el.addEventListener('animationend', (e) => {
@@ -51,10 +90,10 @@ export function setupHero() {
       buddy.base = 'sleepy';
       clearTimeout(buddy.timer);
       buddy.set('sleepy');
-      buddy.say('is it bedtime already?', 2200);
+      buddy.say(WORDS.night, 2200);
     } else {
       buddy.base = 'wave';
-      buddy.act('joy', 1600, 'good morning! ☀️');
+      buddy.act('joy', 1600, WORDS.day);
     }
   });
 
@@ -153,7 +192,7 @@ export function setupSorter() {
   };
   // The arrows are left out of the button's name for screen readers.
   const label = (sorted) => {
-    button.innerHTML = sorted ? '<span aria-hidden="true">↺</span> Back to the chat' : 'Show me in Mazí <span aria-hidden="true">→</span>';
+    button.innerHTML = sorted ? `<span aria-hidden="true">↺</span> ${WORDS.back}` : `${WORDS.sort} <span aria-hidden="true">→</span>`;
   };
 
   function tick() {
@@ -230,7 +269,7 @@ export function setupSorter() {
     count();
     label(true);
     buddy.base = 'idle';
-    buddy.act('joy', 2400, "that's better 😌");
+    buddy.act('joy', 2400, WORDS.sorted);
     if (!still()) {
       const r = iEl.getBoundingClientRect();
       confetti(r.left + r.width / 2, r.top + 30, 24);
@@ -255,7 +294,7 @@ export function setupSorter() {
     button.setAttribute('aria-disabled', 'true');
     buddy.base = 'strain';
     buddy.set('strain');
-    buddy.say('watch this', 1500);
+    buddy.say(WORDS.watch, 1500);
     await nextFrame();
     const area = list.getBoundingClientRect();
     await Promise.all(messages.map((m, n) => fly(m, rows.get(m.dataset.i), n, area)));
@@ -274,7 +313,7 @@ export function setupSorter() {
     label(false);
     button.classList.add('pulse');
     buddy.base = 'sad';
-    buddy.act('sad', 1500, 'oh no, not again');
+    buddy.act('sad', 1500, WORDS.undone);
     play();
   }
 
@@ -291,7 +330,7 @@ export function setupSorter() {
     sorter.inView = entry.isIntersecting;
     if (sorter.seen || entry.intersectionRatio < 0.3) return;
     sorter.seen = true;
-    buddy.say('help…', 1600);
+    buddy.say(WORDS.help, 1600);
     if (!still()) play();
   }, { threshold: [0, 0.3] }).observe(chat);
 
@@ -302,8 +341,8 @@ export function setupSorter() {
   });
   iEl.addEventListener('click', () => {
     if (sorter.busy) return;
-    if (sorter.sorted) buddy.act('cheeky', 1500, 'much better.');
-    else buddy.act('sad', 1500, 'press the button 🥺');
+    if (sorter.sorted) buddy.act('cheeky', 1500, WORDS.tapSorted);
+    else buddy.act('sad', 1500, WORDS.tapUnsorted);
   });
   // The ticks in the panel (shopping and tasks; calendar events have none).
   box.addEventListener('click', (e) => {
@@ -326,7 +365,10 @@ export function setupSorter() {
 // they are measured in the fallback font instead.
 function fontsReady() {
   if (!document.fonts?.load) return Promise.resolve();
-  return document.fonts.load('600 150px Fredoka').catch(() => {}).then(() => document.fonts.ready);
+  // Greek letters come from a file of their own (site-el-1.css), so the load
+  // asks for the very letters this page draws.
+  const letters = [...document.querySelectorAll('[data-letter]')].map((el) => el.dataset.letter).join('');
+  return document.fonts.load('600 150px Fredoka', letters).catch(() => {}).then(() => document.fonts.ready);
 }
 
 // Trims a letter's drawing to the letter itself, 10 either side, so the
@@ -389,9 +431,6 @@ export function setupCta() {
 
 // ---------- Everyone knows what's theirs: pick a person, see their week ----------
 
-// What each letter says when picked.
-const FAMILY_LINES = { Maria: 'parents’ evening, don’t let me forget', George: 'bins are mine today', Sofia: 'football on saturday!!' };
-
 export function setupFamily() {
   const section = document.getElementById('fam');
   if (!section) return;
@@ -411,7 +450,7 @@ export function setupFamily() {
       m.classList.toggle('dim', one && m.dataset.who !== who);
       m.setAttribute('aria-pressed', String(m.dataset.who === who));
     }
-    title.textContent = one ? who + '’s week' : 'This week, everyone';
+    title.textContent = one ? WORDS.week[who] : WORDS.everyone;
     // Only the one picked speaks: anyone else's line goes at once (and back
     // to everyone, the last one's goes too).
     for (const el of members) {
@@ -424,7 +463,7 @@ export function setupFamily() {
     if (!m) return;
     hop(m.querySelector('.ch'));
     const say = m.querySelector('.say');
-    say.textContent = FAMILY_LINES[who];
+    say.textContent = WORDS.lines[who];
     say.classList.add('show');
     clearTimeout(say._timer);
     say._timer = setTimeout(() => say.classList.remove('show'), 1800);

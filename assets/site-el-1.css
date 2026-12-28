@@ -1,0 +1,46 @@
+/* What the Greek pages (el/) add to site-2.css and home-1.css. Fredoka and
+   Atkinson Hyperlegible have no Greek letters, so two fonts that do lend
+   theirs under the same names: M PLUS Rounded 1c for headings, Commissioner
+   for text. unicode-range keeps the rest (Mazí, digits, iPhone) as it is on
+   the English pages.
+
+   The name carries a number, like site-2.css: a change that must reach every
+   visitor at once goes in a new file, site-el-2.css. */
+
+@font-face {
+  font-family: Fredoka; font-style: normal; font-weight: 500 600;
+  font-display: swap; src: url("/assets/fonts/mplus-rounded-800-greek.woff2") format("woff2");
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* One variable file, named once for each weight: a browser joins these with
+   the faces in site-2.css only when the weights are written the same. As one
+   "400 700" face, every Latin letter and digit fell back to the system font. */
+@font-face {
+  font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 400;
+  font-display: swap; src: url("/assets/fonts/commissioner-greek.woff2") format("woff2");
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 700;
+  font-display: swap; src: url("/assets/fonts/commissioner-greek.woff2") format("woff2");
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+
+
+/* The homepage's empty sections, before the chat is sorted. */
+.mz-sec.empty .col-list::before { content: "τίποτα εδώ ακόμα"; }
+
+/* The Greek menu and "Κατεβάστε το" are longer than "Get the app" and its menu:
+   on the narrowest phones, and on a tablet held upright, the header would make
+   the page wider than the screen. */
+@media (max-width: 359.98px) {
+  /* The icon beside it says Mazí too; screen readers still read the word. */
+  .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* The homepage: "Δείτε το στο Mazí" stands beside the í. */
+  .big-btn { padding: 11px 12px; font-size: 0.95rem; }
+}
+@media (min-width: 720px) and (max-width: 819.98px) {
+  .top { gap: 0.8rem; }
+  .nav { gap: 0.8rem; font-size: 0.85rem; }
+  .get-btn { padding: 0.45rem 0.8rem; font-size: 0.9rem; }
+}

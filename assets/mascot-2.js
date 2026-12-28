@@ -4,7 +4,7 @@
 // changes in one place.
 //
 // Like the stylesheet, the name carries a number: a change that must reach
-// every visitor at once goes in a new file, mascot-2.js.
+// every visitor at once goes in a new file, mascot-3.js.
 
 // ---------- Constants ----------
 
@@ -18,8 +18,15 @@ export const MEMBER_COLOURS = { George: '#3B5BDB', Maria: '#E64980', Sofia: '#E8
 
 export const POSE_NAMES = ['idle', 'wave', 'joy', 'cheeky', 'surprised', 'sleepy', 'phone', 'strain', 'sad', 'push', 'stir', 'awake', 'dizzy'];
 
+// The Greek pages (el/) ask for Greek words with data-words="el" on <html>.
+// Not lang: /join and /santa set lang to el themselves on a Greek phone, and
+// their í keeps its words.
+export const GREEK = document.documentElement.dataset.words === 'el';
+
 // What the í says, in turn, when someone taps it.
-export const DEFAULT_REACTIONS = [['joy', 'hi! 👋'], ['cheeky', 'hehe'], ['surprised', 'oh! you again']];
+export const DEFAULT_REACTIONS = GREEK
+  ? [['joy', 'γεια! 👋'], ['cheeky', 'χιχι'], ['surprised', 'α! πάλι εσείς']]
+  : [['joy', 'hi! 👋'], ['cheeky', 'hehe'], ['surprised', 'oh! you again']];
 
 // ---------- Drawing the í ----------
 
@@ -86,9 +93,11 @@ export function iSvg(pose) {
 // dressLetter fills in once it knows where the letter ended up.
 export const letterSvg = (ch) => `<svg viewBox="0 0 140 190" aria-hidden="true"><g class="legs"></g><text x="70" y="150" text-anchor="middle" font-family="Fredoka, system-ui, sans-serif" font-weight="600" font-size="150" fill="#fff" stroke="${INK}" stroke-width="9" stroke-linejoin="round" paint-order="stroke">${ch}</text><g class="lface"></g></svg>`;
 
-// How far either side of its centre a letter's legs stand, as a share of its
-// width, for letters that don't stand on their middle.
-const STANCE = { M: 0.356 };
+// Letters that don't stand on their middle, as shares of the letter's box:
+// legs is where the legs' centre is, spread how far either side of it they
+// stand, and x and y where the face goes. A Γ stands on its one stroke, with
+// its face in the corner.
+const SHAPES = { M: { spread: 0.356 }, 'Γ': { legs: 0.28, spread: 0.1, x: 0.42, y: 0.25 } };
 
 // Gives a letter legs and a face, measured from the letter as drawn, so it
 // works the same in Fredoka and in the fallback font. If the browser can't
@@ -100,14 +109,16 @@ export function dressLetter(box, colour) {
   let bb;
   try { bb = text.getBBox(); } catch { return; }
   if (!bb.width) return;
-  const cx = bb.x + bb.width / 2;
+  const shape = SHAPES[text.textContent] ?? {};
+  const cx = bb.x + bb.width * (shape.x ?? 0.5);
+  const legs = bb.x + bb.width * (shape.legs ?? 0.5);
   const bottom = Math.min(bb.y + bb.height, 156);
-  const ey = bb.y + bb.height * 0.4;
+  const ey = bb.y + bb.height * (shape.y ?? 0.4);
   // Most letters stand on their middle. An M touches the ground only with its
   // two outer strokes (its V stops short of the line), so its legs go under
   // those: in Fredoka their centres sit 0.356 of the letter's width either side.
-  const lx = STANCE[text.textContent] ? bb.width * STANCE[text.textContent] : Math.min(bb.width * 0.24, 20);
-  svg.querySelector('.legs').innerHTML = `<ellipse cx="${cx}" cy="${bottom + 24}" rx="${Math.max(44, lx + 20)}" ry="5" fill="#000" opacity=".1"/><path d="M${cx - lx} ${bottom - 3} L${cx - lx - 1} ${bottom + 12} M${cx + lx} ${bottom - 3} L${cx + lx + 1} ${bottom + 12}" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><ellipse cx="${cx - lx - 5}" cy="${bottom + 16}" rx="11" ry="6" fill="${colour}" stroke="${INK}" stroke-width="3.5"/><ellipse cx="${cx + lx + 5}" cy="${bottom + 16}" rx="11" ry="6" fill="${colour}" stroke="${INK}" stroke-width="3.5"/>`;
+  const lx = shape.spread ? bb.width * shape.spread : Math.min(bb.width * 0.24, 20);
+  svg.querySelector('.legs').innerHTML = `<ellipse cx="${legs}" cy="${bottom + 24}" rx="${Math.max(44, lx + 20)}" ry="5" fill="#000" opacity=".1"/><path d="M${legs - lx} ${bottom - 3} L${legs - lx - 1} ${bottom + 12} M${legs + lx} ${bottom - 3} L${legs + lx + 1} ${bottom + 12}" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><ellipse cx="${legs - lx - 5}" cy="${bottom + 16}" rx="11" ry="6" fill="${colour}" stroke="${INK}" stroke-width="3.5"/><ellipse cx="${legs + lx + 5}" cy="${bottom + 16}" rx="11" ry="6" fill="${colour}" stroke="${INK}" stroke-width="3.5"/>`;
   svg.querySelector('.lface').innerHTML = `<g class="look"><g class="blink" style="transform-origin:${cx}px ${ey}px; animation-delay:${(-Math.random() * 4).toFixed(2)}s"><ellipse cx="${cx - 9}" cy="${ey}" rx="4.6" ry="6" fill="${INK}"/><ellipse cx="${cx + 9}" cy="${ey}" rx="4.6" ry="6" fill="${INK}"/><circle cx="${cx - 7.4}" cy="${ey - 2.4}" r="1.8" fill="#fff"/><circle cx="${cx + 10.6}" cy="${ey - 2.4}" r="1.8" fill="#fff"/></g></g><ellipse cx="${cx - 17}" cy="${ey + 11}" rx="5" ry="3.2" fill="${CHEEK}" opacity=".75"/><ellipse cx="${cx + 17}" cy="${ey + 11}" rx="5" ry="3.2" fill="${CHEEK}" opacity=".75"/><path d="M${cx - 5} ${ey + 11} Q${cx} ${ey + 16} ${cx + 5} ${ey + 11}" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
   // Where the eyes are, for the pointer tracking below.
   box.dataset.ex = (cx / 140).toFixed(3);
@@ -119,7 +130,7 @@ export function dressLetter(box, colour) {
 
 const PROPS = {
   trolley: `<svg class="prop" style="left: 168px; bottom: 26px; width: 96px;" viewBox="-14 -10 84 76" aria-hidden="true"><g stroke="${INK}" stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M-10 0 H6 L14 44 H58 L66 12 H10" fill="#fff"/><circle cx="22" cy="56" r="6" fill="${INK}"/><circle cx="52" cy="56" r="6" fill="${INK}"/><rect x="18" y="-4" width="12" height="18" rx="3" fill="#FFD43B"/><rect x="34" y="0" width="14" height="14" rx="3" fill="#74C0FC"/><rect x="50" y="-2" width="10" height="16" rx="3" fill="${CHEEK}"/></g></svg>`,
-  tower: `<svg class="prop tower" style="left: 58px; bottom: 196px; width: 118px;" viewBox="0 0 118 96" aria-hidden="true"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round"><rect x="6" y="62" width="106" height="30" rx="9" fill="#fff"/><rect x="14" y="32" width="92" height="30" rx="9" fill="#fff"/><rect x="2" y="2" width="100" height="30" rx="9" fill="#fff"/></g><g font-family="Fredoka, system-ui, sans-serif" font-weight="600" font-size="11" fill="${INK}"><text x="16" y="82">🗑 bins</text><text x="24" y="52">🐕 feed the dog</text><text x="12" y="22">🧹 hoover</text></g></svg>`,
+  tower: `<svg class="prop tower" style="left: 58px; bottom: 196px; width: 118px;" viewBox="0 0 118 96" aria-hidden="true"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round"><rect x="6" y="62" width="106" height="30" rx="9" fill="#fff"/><rect x="14" y="32" width="92" height="30" rx="9" fill="#fff"/><rect x="2" y="2" width="100" height="30" rx="9" fill="#fff"/></g><g font-family="Fredoka, system-ui, sans-serif" font-weight="600" font-size="11" fill="${INK}"><text x="16" y="82">${GREEK ? '🗑 σκουπίδια' : '🗑 bins'}</text><text x="24" y="52">${GREEK ? '🐕 ο σκύλος' : '🐕 feed the dog'}</text><text x="12" y="22">${GREEK ? '🧹 σκούπισμα' : '🧹 hoover'}</text></g></svg>`,
   pot: `<svg class="prop" style="left: 176px; bottom: 26px; width: 92px;" viewBox="0 -40 92 110" aria-hidden="true"><path class="steam" d="M30 -4 q-7 -9 0 -18 q7 -9 0 -18" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><path class="steam" style="animation-delay:-1.2s" d="M56 -4 q-7 -9 0 -18 q7 -9 0 -18" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"><rect x="4" y="4" width="84" height="12" rx="6" fill="#F28C6B"/><path d="M10 16 H82 V52 Q82 66 68 66 H24 Q10 66 10 52 Z" fill="#F28C6B"/><rect x="38" y="-4" width="16" height="8" rx="4" fill="${INK}"/></g></svg>`,
   thoughts: `<div class="thought" aria-hidden="true" style="left: 22px; top: 178px;">⚽</div><div class="thought" aria-hidden="true" style="left: 96px; top: 138px; animation-delay: -1s;">🦷</div><div class="thought" aria-hidden="true" style="left: 172px; top: 180px; animation-delay: -2s;">🎂</div>`,
 };

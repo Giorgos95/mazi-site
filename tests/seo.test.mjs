@@ -35,12 +35,13 @@ const urlOf = (p) => SITE + p;
 
 test('the pages meant for search are the ones expected', () => {
   assert.deepEqual(INDEXABLE.map((p) => p.path).sort(),
-    ['/', '/chores', '/cozi-alternative', '/delete-account', '/family-calendar', '/faq', '/meal-planner', '/privacy',
+    ['/', '/chores', '/cozi-alternative', '/delete-account', '/el/', '/el/chores', '/el/family-calendar', '/el/faq',
+      '/el/meal-planner', '/el/shopping-list', '/family-calendar', '/faq', '/meal-planner', '/privacy',
       '/shopping-list', '/terms']);
   for (const file of ['join.html', 'santa.html']) assert.ok(noindex(read(file)), `${file} should stay out of search`);
 });
 
-for (const { path: p, file } of INDEXABLE) {
+for (const { path: p, file, lang = 'en' } of INDEXABLE) {
   const html = read(file);
 
   test(`${p}: canonical, description and sharing tags`, () => {
@@ -59,9 +60,10 @@ for (const { path: p, file } of INDEXABLE) {
     assert.match(head(html), /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png">/);
   });
 
-  test(`${p}: one h1, and the page says it is in English`, () => {
+  test(`${p}: one h1, and the page says which language it is in`, () => {
     assert.equal([...html.matchAll(/<h1\b/g)].length, 1);
-    assert.match(html, /<html lang="en">/);
+    // data-words is what the scripts read (see mascot-2.js).
+    assert.ok(html.includes(lang === 'el' ? '<html lang="el" data-words="el">' : '<html lang="en">'));
   });
 
   test(`${p}: every image has an alt`, () => {
@@ -103,14 +105,34 @@ test('structured data parses, and every @id it points at is defined', () => {
 });
 
 test('breadcrumbs lead to real pages', () => {
-  for (const { file } of PAGES) {
+  for (const { file, lang } of PAGES) {
     for (const node of jsonld(read(file)).flatMap((d) => d['@graph'] ?? [d])) {
       if (node['@type'] !== 'BreadcrumbList') continue;
       const items = node.itemListElement.map((i) => i.item);
-      assert.equal(items[0], SITE + '/', file);
+      assert.equal(items[0], SITE + (lang === 'el' ? '/el/' : '/'), file);
       for (const item of items) assert.ok(INDEXABLE.some((p) => urlOf(p.path) === item), `${file}: ${item}`);
       assert.deepEqual(node.itemListElement.map((i) => i.position), items.map((_, i) => i + 1), file);
     }
+  }
+});
+
+// A page in both languages names both, on both sides, or Google ignores the
+// pair; someone in neither language gets the English one.
+test('the English and Greek pages name each other', () => {
+  const alternates = (html) => Object.fromEntries([...head(html).matchAll(/<link rel="alternate" hreflang="([^"]*)" href="([^"]*)">/g)].map((m) => [m[1], m[2]]));
+  const greek = PAGES.filter((p) => p.lang === 'el');
+  assert.equal(greek.length, 6);
+  for (const { path: p, file } of greek) {
+    const other = PAGES.find((e) => e.file === file.slice('el/'.length));
+    const both = { en: urlOf(other.path), el: urlOf(p), 'x-default': urlOf(other.path) };
+    assert.deepEqual(alternates(read(file)), both, file);
+    assert.deepEqual(alternates(read(other.file)), both, other.file);
+    // And a link a visitor can press, both ways.
+    assert.ok(read(file).includes(`<a href="${other.path}" lang="en" hreflang="en">English</a>`), file);
+    assert.ok(read(other.file).includes(`<a href="${p}" lang="el" hreflang="el">Ελληνικά</a>`), other.file);
+  }
+  for (const { file, lang } of PAGES) {
+    if (lang !== 'el' && !greek.some((g) => g.file === 'el/' + file)) assert.deepEqual(alternates(read(file)), {}, file);
   }
 });
 
@@ -140,7 +162,7 @@ function exists(address) {
   const p = decodeURI(address.split(/[?#]/)[0]);
   if (p === '/') return true;
   if (redirects.has(p)) return exists(redirects.get(p));
-  return [p, p + '.html'].some((f) => fs.existsSync(path.join(ROOT, f)) && fs.statSync(path.join(ROOT, f)).isFile());
+  return [p, p + '.html', p.endsWith('/') ? p + 'index.html' : p].some((f) => fs.existsSync(path.join(ROOT, f)) && fs.statSync(path.join(ROOT, f)).isFile());
 }
 
 // The TikTok bio linked /tiktok until its page came down (2026-11-05); links

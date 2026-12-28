@@ -6,6 +6,9 @@
 <title>Family organiser app: calendar, lists, chores and meals | Mazí</title>
 <meta name="description" content="Mazí is a family organiser app for iPhone and Android: a shared calendar, shopping list, chores and meal plans. No ads, and a free trial.">
 <link rel="canonical" href="https://meetmazi.com/">
+<link rel="alternate" hreflang="en" href="https://meetmazi.com/">
+<link rel="alternate" hreflang="el" href="https://meetmazi.com/el/">
+<link rel="alternate" hreflang="x-default" href="https://meetmazi.com/">
 <link rel="icon" type="image/png" href="/assets/icon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-itunes-app" content="app-id=6807159485, affiliate-data=pt=129389033&amp;ct=banner">
@@ -26,9 +29,9 @@
 <link rel="preload" href="/assets/fonts/atkinson-hyperlegible-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site-2.css">
 <link rel="stylesheet" href="/assets/home-1.css">
-<script type="module" src="/assets/site-1.js"></script>
-<script type="module" src="/assets/home-1.js"></script>
-<link rel="modulepreload" href="/assets/mascot-1.js">
+<script type="module" src="/assets/site-2.js"></script>
+<script type="module" src="/assets/home-2.js"></script>
+<link rel="modulepreload" href="/assets/mascot-2.js">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -66,7 +69,7 @@
       "name": "Mazí",
       "alternateName": "Mazi",
       "url": "https://meetmazi.com/",
-      "inLanguage": "en",
+      "inLanguage": ["en", "el"],
       "publisher": { "@id": "https://meetmazi.com/#organization" }
     },
     {
@@ -182,7 +185,7 @@
   </section>
 
   <!-- A family chat and the same nine things in Mazí. The HTML holds both
-       sides, so without JavaScript all of it is there to read; home-1.js
+       sides, so without JavaScript all of it is there to read; home-2.js
        empties the panel, plays the chat in, and sends each message flying to
        its row when the button is pressed. Mazí does not read a chat: the
        button shows where each thing lives in the app. -->
@@ -369,7 +372,7 @@
   <section class="band band-yellow cta" id="get">
     <div class="wrap">
       <!-- M, a and z in George's, Maria's and Sofia's colours, then the í:
-           Mazí, drawn by home-1.js. -->
+           Mazí, drawn by home-2.js. -->
       <div class="cta-row" aria-hidden="true">
         <div class="cl" data-letter="M" data-colour="#3B5BDB" data-looker></div>
         <div class="cl" data-letter="a" data-colour="#E64980" data-looker></div>
@@ -399,6 +402,7 @@
       <a href="/meal-planner">Meal planner</a>
       <a href="/faq">Questions</a>
       <a href="/cozi-alternative">Mazí vs Cozi</a>
+      <a href="/el/" lang="el" hreflang="el">Ελληνικά</a>
     </div>
     <div class="foot-links">
       <a href="/privacy">Privacy policy</a>

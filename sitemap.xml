@@ -2,27 +2,27 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://meetmazi.com/</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://meetmazi.com/shopping-list</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://meetmazi.com/chores</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://meetmazi.com/meal-planner</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://meetmazi.com/family-calendar</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://meetmazi.com/faq</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://meetmazi.com/cozi-alternative</loc>
@@ -39,5 +39,29 @@
   <url>
     <loc>https://meetmazi.com/delete-account</loc>
     <lastmod>2026-08-01</lastmod>
+  </url>
+  <url>
+    <loc>https://meetmazi.com/el/</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://meetmazi.com/el/shopping-list</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://meetmazi.com/el/chores</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://meetmazi.com/el/meal-planner</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://meetmazi.com/el/family-calendar</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://meetmazi.com/el/faq</loc>
+    <lastmod>2026-12-28</lastmod>
   </url>
 </urlset>

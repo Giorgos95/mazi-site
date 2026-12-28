@@ -52,7 +52,7 @@
   transition: background-color .7s, border-color .7s;
 }
 
-/* The stars are added by home-1.js, behind the blob, and only show at night. */
+/* The stars are added by home-2.js, behind the blob, and only show at night. */
 .stars { position: absolute; inset: 0; pointer-events: none; }
 .star {
   position: absolute; width: 4px; height: 4px; border-radius: 50%;
@@ -137,7 +137,7 @@ img.av { border-radius: 8px; border-width: 2px; }
   .notif { position: relative; opacity: 1; }
 }
 
-/* The waving í, drawn by home-1.js. Its box is reserved here. Now and then
+/* The waving í, drawn by home-2.js. Its box is reserved here. Now and then
    it gives a small hop of its own. */
 .hero-i {
   position: absolute; z-index: 3; left: -6px; bottom: 0; width: 215px; aspect-ratio: 220 / 240;
@@ -159,7 +159,7 @@ img.av { border-radius: 8px; border-width: 2px; }
 
 /* The chat, the í with its button, and the panel, side by side; below
    1000px they stack in that order. Without JavaScript both sides are simply
-   shown full. home-1.js adds .live, which empties the panel and lets the
+   shown full. home-2.js adds .live, which empties the panel and lets the
    chat play in. Every part keeps its size whatever it shows, so nothing on
    the page moves while the chat fills up, flies off and comes back. */
 .sorter {
@@ -347,7 +347,7 @@ html.js .tk { display: grid; }
   border: solid var(--card); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg);
 }
 
-/* Paper bits from home-1.js, removed as soon as they land. */
+/* Paper bits from home-2.js, removed as soon as they land. */
 .confetti { position: fixed; z-index: 999; width: 8px; height: 11px; border-radius: 2px; pointer-events: none; }
 
 @keyframes shake {

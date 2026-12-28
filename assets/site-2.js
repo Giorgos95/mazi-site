@@ -4,7 +4,7 @@
 // first paint; this keeps them in step afterwards.
 //
 // Like the stylesheet, the name carries a number: a change that must reach
-// every visitor at once goes in a new file, site-2.js.
+// every visitor at once goes in a new file, site-3.js.
 
 const root = document.documentElement;
 const KEY = 'mazi-theme';
@@ -88,4 +88,4 @@ setupReveal();
 // The í is drawn only where a page has one, so other pages never load it.
 // It is decoration: if it fails to load (a dropped connection, a blocker),
 // the page simply goes without it, with no unhandled error.
-if (document.querySelector('[data-i-pose]')) import('./mascot-1.js').then((m) => m.drawAll()).catch(() => {});
+if (document.querySelector('[data-i-pose]')) import('./mascot-2.js').then((m) => m.drawAll()).catch(() => {});

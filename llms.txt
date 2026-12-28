@@ -49,6 +49,15 @@ In the App Store and on Google Play it is listed as "Mazi: Shared Family Organiz
 - [Questions](https://meetmazi.com/faq): what Mazí is, the trial, the subscription, how households and invites work, offline use, and privacy
 - [Mazí and Cozi](https://meetmazi.com/cozi-alternative): Mazí and Cozi side by side, with where Cozi does more, its details dated and linked to cozi.com
 
+## Pages in Greek
+
+- [Αρχική](https://meetmazi.com/el/): the homepage in Greek
+- [Λίστα για ψώνια](https://meetmazi.com/el/shopping-list): the shopping list page in Greek
+- [Εργασίες](https://meetmazi.com/el/chores): the chores and tasks page in Greek
+- [Πρόγραμμα φαγητού](https://meetmazi.com/el/meal-planner): the meal planner page in Greek
+- [Οικογενειακό ημερολόγιο](https://meetmazi.com/el/family-calendar): the family calendar page in Greek
+- [Ερωτήσεις](https://meetmazi.com/el/faq): the questions in Greek
+
 ## Get the app
 
 - [Google Play](https://play.google.com/store/apps/details?id=com.mazi.family)

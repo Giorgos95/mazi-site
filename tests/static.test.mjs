@@ -147,6 +147,12 @@ const CAMPAIGNS = {
   'cozi-alternative.html': 'site_cozi_alternative',
   'join.html': 'invite',
   'santa.html': 'site_santa',
+  'el/index.html': 'site_el_home',
+  'el/shopping-list.html': 'site_el_shopping_list',
+  'el/chores.html': 'site_el_chores',
+  'el/family-calendar.html': 'site_el_family_calendar',
+  'el/meal-planner.html': 'site_el_meal_planner',
+  'el/faq.html': 'site_el_faq',
 };
 
 // Every attribute value that names a URL; srcset holds several.
@@ -164,7 +170,7 @@ const inMain = (file) => { try { baseline(file); return true; } catch { return f
 
 // The heads were compared with main's while the redesign was built; since the
 // SEO work of 2026-11-05 they are checked against rules instead, in seo.test.mjs.
-for (const { file } of PAGES) {
+for (const { file, lang } of PAGES) {
   const html = read(file);
   const compared = inMain(file) ? test : test.skip;
 
@@ -227,13 +233,16 @@ for (const { file } of PAGES) {
     if (file === 'join.html' || file === 'santa.html') { assert.equal(nav, null); return; }
     assert.ok(nav, 'no header menu');
     assert.deepEqual([...nav[1].matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)].map((m) => `${m[2]} ${m[1]}`),
-      ['Shopping /shopping-list', 'Tasks /chores', 'Calendar /family-calendar', 'Meals /meal-planner', 'FAQ /faq']);
+      lang === 'el'
+        ? ['Ψώνια /el/shopping-list', 'Εργασίες /el/chores', 'Ημερολόγιο /el/family-calendar', 'Κουζίνα /el/meal-planner', 'Ερωτήσεις /el/faq']
+        : ['Shopping /shopping-list', 'Tasks /chores', 'Calendar /family-calendar', 'Meals /meal-planner', 'FAQ /faq']);
   });
 
   // The footer lists the parts of Mazí in the same order as the menu.
   test(`${file}: the footer reads shopping, chores, calendar, meals`, () => {
     const footer = html.match(/<footer>[\s\S]*?<\/footer>/)?.[0] ?? '';
-    const order = [...footer.matchAll(/href="\/(shopping-list|chores|family-calendar|meal-planner)"/g)].map((m) => m[1]);
+    const order = [...footer.matchAll(/href="\/(el\/)?(shopping-list|chores|family-calendar|meal-planner)"(?! lang=)/g)]
+      .filter((m) => Boolean(m[1]) === (lang === 'el')).map((m) => m[2]);
     assert.deepEqual(order, ['shopping-list', 'chores', 'family-calendar', 'meal-planner']);
   });
 
@@ -255,7 +264,7 @@ for (const { file } of PAGES) {
       if (!/play\.google\.com|apps\.apple\.com/.test(href)) continue;
       // A plain text link inside an answer ("on the App Store") is fine; a button-like one is not.
       if (!/\bclass=/.test(tag) && !/<img/i.test(inner)) continue;
-      assert.match(inner, /google-play-badge\.png|app-store-badge\.svg/, href);
+      assert.match(inner, lang === 'el' ? /google-play-badge-el\.png|app-store-badge-el\.svg/ : /google-play-badge\.png|app-store-badge\.svg/, href);
     }
   });
 
@@ -315,14 +324,18 @@ test('old stylesheets are gone', () => {
   }
 });
 
+// The pages at the root, and the Greek ones in el/.
+const published = () => ['', 'el/'].flatMap((dir) => fs.readdirSync(path.join(ROOT, dir))
+  .filter((n) => n.endsWith('.html')).map((n) => dir + n));
+
 test('every published page is tested', () => {
-  const onDisk = fs.readdirSync(ROOT).filter((n) => n.endsWith('.html')).sort();
+  const onDisk = published().sort();
   assert.deepEqual(onDisk, PAGES.map((p) => p.file).sort());
 });
 
 test('page titles are unique and under 70 characters', () => {
   const seen = new Map();
-  for (const f of fs.readdirSync(ROOT).filter((n) => n.endsWith('.html'))) {
+  for (const f of published()) {
     const m = read(f).match(/<title>([^<]*)<\/title>/);
     assert.ok(m, `${f} has no title`);
     const title = m[1].trim();

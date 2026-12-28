@@ -253,7 +253,7 @@ html.js .switch { display: block; }
 /* ---------- Rise-in ---------- */
 
 /* Sections marked .reveal rise in as they scroll into view. Only
-   assets/site-1.js adds .pending, and only to what starts below the fold,
+   assets/site-2.js adds .pending, and only to what starts below the fold,
    so without JavaScript nothing is ever hidden. */
 .reveal { transition: opacity .8s, transform .9s cubic-bezier(.2, .8, .2, 1); }
 /* Hiding is instant (the script adds .pending after the first paint); only
@@ -451,7 +451,7 @@ footer p { margin: 0; }
 footer .fine { font-size: 0.8rem; margin-top: 0.3rem; }
 
 
-/* ---------- The í and the letters (drawn by mascot-1.js) ---------- */
+/* ---------- The í and the letters (drawn by mascot-2.js) ---------- */
 
 /* An í (.fi) stands where the page puts it; its speech bubble and props are
    positioned against it. Letters (.cl) and the í among them (.ci) are sized by

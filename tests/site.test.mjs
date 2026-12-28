@@ -148,10 +148,10 @@ const OUTSIDE = (width) => `(() => {
   if (document.documentElement.scrollWidth > ${width}) out.push('the page scrolls sideways to ' + document.documentElement.scrollWidth + 'px');
   return out;
 })()`;
-const DEFAULT_LINES = `import('/assets/mascot-1.js').then((m) => m.DEFAULT_REACTIONS.map(([, text]) => text))`;
+const DEFAULT_LINES = `import('/assets/mascot-2.js').then((m) => m.DEFAULT_REACTIONS.map(([, text]) => text))`;
 
 // The í beside the title stands at the right edge of a phone's screen.
-for (const path of ['/faq', '/join', '/nope/deeper']) {
+for (const path of ['/faq', '/join', '/nope/deeper', '/el/faq']) {
   test(`${path}: what the í says stays on a 360px screen`, async () => {
     await withPage(path, { width: 360, height: 780, mobile: true }, async (page) => {
       await sleep(500);
@@ -166,9 +166,9 @@ for (const path of ['/faq', '/join', '/nope/deeper']) {
   });
 }
 
-// The í is decoration: a page whose mascot-1.js fails to load is still fine.
+// The í is decoration: a page whose mascot-2.js fails to load is still fine.
 test('a page whose í fails to load shows no errors', async () => {
-  await withPage('/faq', { blockUrls: ['*mascot-1.js'] }, async (page) => {
+  await withPage('/faq', { blockUrls: ['*mascot-2.js'] }, async (page) => {
     await sleep(500);
     assert.equal(await page.eval(`document.querySelectorAll('[data-i-pose] svg').length`), 0);
     assert.deepEqual(page.errors, []);
@@ -185,8 +185,15 @@ const OWN_LINES = {
   '#fam [data-who="George"] .say': ['bins are mine today'],
   '#fam [data-who="Sofia"] .say': ['football on saturday!!'],
 };
+const OWN_LINES_EL = {
+  '#hero .say': ['γεια! 👋', 'χιχι', 'κοιτάω τη λίστα…', 'α! πάλι εσείς', 'ναι! αυτό!', 'ώρα για ύπνο κιόλας;', 'καλημέρα! ☀️'],
+  '#sort-i .say': ['βοήθεια…', 'κοιτάξτε', 'τώρα μάλιστα 😌', 'όχι πάλι…', 'πολύ καλύτερα.', 'πατήστε το κουμπί 🥺'],
+  '#fam [data-who="Maria"] .say': ['συνάντηση γονέων, μην ξεχαστώ'],
+  '#fam [data-who="George"] .say': ['σήμερα τα σκουπίδια είναι δικά μου'],
+  '#fam [data-who="Sofia"] .say': ['το σάββατο ποδόσφαιρο!!'],
+};
 test('every speech bubble stays on the screen at 320 to 1280px', async () => {
-  for (const { path } of PAGES) {
+  for (const { path, lang } of PAGES) {
     await withPage(path, { reducedMotion: true }, async (page) => {
       await sleep(500);
       if (!(await page.eval(`document.querySelectorAll('.say').length`))) return;
@@ -194,7 +201,7 @@ test('every speech bubble stays on the screen at 320 to 1280px', async () => {
       for (const width of [320, 360, 390, 768, 1024, 1280]) {
         await page.send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: width <= 1024 });
         const outside = await page.eval(`(async () => {
-          const own = ${JSON.stringify(OWN_LINES)};
+          const own = ${JSON.stringify(lang === 'el' ? OWN_LINES_EL : OWN_LINES)};
           const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
           const out = [];
           for (const b of document.querySelectorAll('.say')) {

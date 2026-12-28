@@ -1,4 +1,4 @@
-// The í and the letter family (assets/mascot-1.js), in Chrome.
+// The í and the letter family (assets/mascot-2.js), in Chrome.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startServer } from './serve.mjs';
