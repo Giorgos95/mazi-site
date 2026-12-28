@@ -70,6 +70,9 @@ const REMOVED = {
     "In Settings you can create a key that lets an AI assistant of your choice (for example Meta Muse or Claude) read and change your household's shopping list, tasks and calendar as you. Creating the key is your decision and your instruction; Mazí sends nothing to any assistant on its own. What an assistant does with the data it reads is governed by that assistant's own privacy policy. You can remove a key in Settings at any time, and it stops working immediately."],
   // The same, from the terms.
   'terms.html': [
+    // The later first payment came to the App Store too (2026-12-28).
+    'Last updated: 26 December 2026',
+    "Where the app offers it, you can start a subscription with nothing to pay on the day you start. This is a subscription bought through Google Play, not part of the free trial. The first payment is taken on the date the app and Google Play show before you confirm: a month after you start if you start during your trial, or a week after you start once the trial has ended. From that date the subscription renews at the price shown until you cancel it. To pay nothing, cancel in Google Play before that date. We send a reminder three days before the first payment, but the date Google Play shows is the one that applies, whether or not the reminder reaches you. Google Play decides who is offered this, and offers it once.",
     'Last updated: 23 December 2026',
     'Assistant keys. A key you create for an AI assistant acts with your permissions. Keep it private, remove it in Settings if you no longer use the assistant, and remember that anything the assistant adds is visible to the whole household.'],
   // The code is no longer shown after joining (2026-12-08): the same browser
