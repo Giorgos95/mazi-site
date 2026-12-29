@@ -37,7 +37,7 @@ const urlOf = (p) => SITE + p;
 test('the pages meant for search are the ones expected', () => {
   assert.deepEqual(INDEXABLE.map((p) => p.path).sort(),
     ['/', '/chores', '/cozi-alternative', '/delete-account', '/el/', '/el/chores', '/el/family-calendar', '/el/faq',
-      '/el/meal-planner', '/el/shopping-list', '/family-calendar', '/faq', '/meal-planner', '/privacy',
+      '/el/meal-planner', '/el/shopping-list', '/family-calendar', '/faq', '/maple-alternative', '/meal-planner', '/privacy',
       '/shopping-list', '/terms']);
   for (const file of ['join.html', 'santa.html']) assert.ok(noindex(read(file)), `${file} should stay out of search`);
 });
@@ -192,21 +192,31 @@ test('every link and image on the site leads somewhere', () => {
   }
 });
 
-// What the Cozi page says about Cozi is true on the day it was read, so the
-// page says which day, links where each fact came from, and the date it gives
+// What these pages say about another app is true on the day it was read, so
+// each says which day, links where its facts came from, and the date it gives
 // readers, the date in its markup and the sitemap's all move together.
-test('the Cozi page dates what it says about Cozi and names its sources', () => {
-  const html = read('cozi-alternative.html');
+for (const [slug, sources] of [
+  ['cozi-alternative', ['https://www.cozi.com/compare-plans/', 'https://www.cozi.com/faq/',
+    'https://www.cozi.com/using-cozi-with-other-calendars/']],
+  ['maple-alternative', ['https://www.growmaple.com/', 'https://www.wander.com/article/wander-welcomes-the-team-behind-maple']],
+]) test(`/${slug} dates what it says about the other app and names its sources`, () => {
+  const html = read(`${slug}.html`);
   const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October',
     'November', 'December'];
   const [, day, month, year] = text(html.match(/<p class="updated">([\s\S]*?)<\/p>/)[1]).match(/read on (\d{1,2}) (\w+) (\d{4})/);
   const read_ = `${year}-${String(months.indexOf(month) + 1).padStart(2, '0')}-${day.padStart(2, '0')}`;
-  const page = jsonld(html)[0]['@graph'].find((n) => n['@id'] === SITE + '/cozi-alternative#page');
+  const page = jsonld(html)[0]['@graph'].find((n) => n['@id'] === `${SITE}/${slug}#page`);
   assert.equal(page.dateModified, read_);
-  assert.match(read('sitemap.xml'), new RegExp(`<loc>${SITE}/cozi-alternative</loc>\\s*<lastmod>${read_}</lastmod>`));
-  for (const source of ['https://www.cozi.com/compare-plans/', 'https://www.cozi.com/faq/',
-    'https://www.cozi.com/using-cozi-with-other-calendars/']) {
-    assert.ok(html.includes(`href="${source}"`), source);
+  assert.match(read('sitemap.xml'), new RegExp(`<loc>${SITE}/${slug}</loc>\\s*<lastmod>${read_}</lastmod>`));
+  for (const source of sources) assert.ok(html.includes(`href="${source}"`), source);
+});
+
+// The US yearly price changed on 2026-12-10 and three pages kept the old one
+// for weeks, so every page that names a price must name the same.
+test('every page gives the same US price', () => {
+  for (const f of ['faq.html', 'cozi-alternative.html', 'maple-alternative.html', 'llms.txt']) {
+    const ours = read(f).match(/\$(?:2\.\d\d|3\.49|2\d\.\d\d)\b/g);
+    assert.deepEqual([...new Set(ours)].sort(), ['$2.50', '$29.99', '$3.49'], f);
   }
 });
 

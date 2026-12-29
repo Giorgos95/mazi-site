@@ -129,6 +129,21 @@ const TRIAL_WORDS = {
 };
 for (const [file, blocks] of Object.entries(TRIAL_WORDS)) REMOVED[file] = [...(REMOVED[file] ?? []), ...blocks];
 
+// 2026-12-29: the US yearly price has been $29.99 since 2026-12-10, and the FAQ
+// says what the app itself notes down, as the privacy policy does.
+const PRICE_AND_PRIVACY = {
+  'faq.html': [
+    'A monthly plan and a yearly plan, after the free trial, and one covers the whole household. In the US the yearly plan is $28.99, which comes to $2.42 a month, and the monthly plan is $3.49, on the App Store and Google Play. Prices differ by country, and the app shows yours before you subscribe. On Android there is also Lifetime: one payment instead of a subscription, at the price the app shows.',
+    'No. There are no ads, no advertising identifiers, no analytics or tracking tools, and no location collection. Your data is never sold or shared, and it is never used to train anything.'],
+  'cozi-alternative.html': [
+    "Prices are US prices. Cozi's come from cozi.com, read on 5 November 2026. Mazí's are the same on the App Store and Google Play.",
+    'Paid yearly, Mazí is $28.99, which comes to $2.42 a month. Cozi Gold is $39, or $3.25 a month.',
+    'No. Mazí has a free trial with everything unlocked and no card needed. After that, one subscription covers the whole household. In the US it is $28.99 a year, which comes to $2.42 a month, or $3.49 month to month. There is no free version, and there are no ads.'],
+  'el/faq.html': [
+    'Όχι. Δεν υπάρχουν διαφημίσεις, αναγνωριστικά διαφήμισης, εργαλεία στατιστικών ή παρακολούθησης, ούτε συλλογή τοποθεσίας. Τα δεδομένα σας δεν πωλούνται και δεν δίνονται ποτέ σε άλλους, και δεν χρησιμοποιούνται ποτέ για εκπαίδευση μοντέλων.'],
+};
+for (const [file, blocks] of Object.entries(PRICE_AND_PRIVACY)) REMOVED[file] = [...(REMOVED[file] ?? []), ...blocks];
+
 // Which store a link goes to, tagged or not.
 function storeOf(href) {
   if (href.startsWith('https://play.google.com/store/apps/details?id=com.mazi.family')) return 'play';
@@ -146,6 +161,7 @@ const CAMPAIGNS = {
   'meal-planner.html': 'site_meal_planner',
   'faq.html': 'site_faq',
   'cozi-alternative.html': 'site_cozi_alternative',
+  'maple-alternative.html': 'site_maple_alternative',
   'join.html': 'invite',
   'santa.html': 'site_santa',
   'el/index.html': 'site_el_home',

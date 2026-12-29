@@ -23,12 +23,12 @@ In the App Store and on Google Play it is listed as "Mazi: Shared Family Organiz
 - A free trial with every feature unlocked: 14 days on Android, 30 days on iPhone. No card needed, and it never turns into a paid subscription by itself.
 - On Android you can also start a plan during the trial: nothing is paid that day, the first payment is a month later on the date Google Play shows, and the plan renews from then unless you cancel it in Google Play first. We remind you three days before.
 - After the trial, a monthly or yearly subscription. One subscription covers the whole household, up to eight people, and the people invited pay nothing. There is no free plan.
-- In the US: $28.99 a year (which comes to $2.42 a month) or $3.49 month to month, the same on the App Store and Google Play. Prices differ by country, and the app shows the local price before subscribing.
+- In the US: $29.99 a year (which comes to $2.50 a month) or $3.49 month to month, the same on the App Store and Google Play. Prices differ by country, and the app shows the local price before subscribing.
 - When the trial ends without a subscription, the household becomes read-only. Nothing is deleted.
 
 ## Privacy
 
-- No ads, no advertising identifiers, no analytics or tracking tools, no location collection.
+- No ads in the app, no advertising identifiers, no third-party analytics or tracking tools, no location collection. The app notes which screens are opened and any errors, keeps that for 180 days and shares it with nobody.
 - Only members of the household can see its data. Data is stored in the EU, on servers in Ireland, and is never sold, shared or used to train anything.
 
 ## Limits
@@ -48,6 +48,7 @@ In the App Store and on Google Play it is listed as "Mazi: Shared Family Organiz
 - [Family calendar](https://meetmazi.com/family-calendar): events, colours, repeats and reminders
 - [Questions](https://meetmazi.com/faq): what Mazí is, the trial, the subscription, how households and invites work, offline use, and privacy
 - [Mazí and Cozi](https://meetmazi.com/cozi-alternative): Mazí and Cozi side by side, with where Cozi does more, its details dated and linked to cozi.com
+- [Moving from Maple](https://meetmazi.com/maple-alternative): Maple closes on 31 December 2026; what to save first, what Mazí does and does not do, and how to move
 
 ## Pages in Greek
 
