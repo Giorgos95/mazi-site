@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readFile as read } from './baseline.mjs';
 import { PAGES } from './pages.mjs';
+import { key, addresses } from '../tools/indexnow.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://meetmazi.com';
@@ -66,8 +67,13 @@ for (const { path: p, file, lang = 'en' } of INDEXABLE) {
     assert.ok(html.includes(lang === 'el' ? '<html lang="el" data-words="el">' : '<html lang="en">'));
   });
 
-  test(`${p}: every image has an alt`, () => {
-    for (const [tag] of html.matchAll(/<img\b[^>]*>/g)) assert.match(tag, /\balt="/, tag);
+  // Bing reports an empty alt as a missing one, so decoration has words too,
+  // and aria-hidden keeps a screen reader from saying "Mazí" twice.
+  test(`${p}: every image says what it shows, once`, () => {
+    for (const [tag] of html.matchAll(/<img\b[^>]*>/g)) {
+      assert.match(tag, /\balt="[^"]+"/, tag);
+      if (/icon\.png|scr-night/.test(tag)) assert.match(tag, /aria-hidden="true"/, tag);
+    }
   });
 
   // FAQ markup must say what the page says (Google's rule for FAQPage), so
@@ -234,4 +240,15 @@ test('llms.txt links only to pages meant for search, and names every one of them
   const links = [...llms.matchAll(/\]\((https:\/\/meetmazi\.com[^)]*)\)/g)].map((m) => m[1]);
   for (const link of links) assert.ok(INDEXABLE.some((p) => urlOf(p.path) === link), link);
   for (const { path: p } of INDEXABLE) assert.ok(links.includes(urlOf(p)), `llms.txt does not link ${p}`);
+});
+
+// tools/indexnow.mjs tells the search engines what changed; they look for the
+// key at the root of the site.
+test('IndexNow: the key file holds its own name, and changed files become their addresses', () => {
+  assert.match(key() ?? '', /^[0-9a-f]{32}$/);
+  assert.equal(read(`${key()}.txt`), key());
+  assert.match(read('.assetsignore'), /^tools$/m);
+  assert.equal(addresses().length, read('sitemap.xml').split('<loc>').length - 1);
+  assert.deepEqual(addresses(['index.html', 'el/index.html', 'chores.html', 'el/faq.html', 'santa.html', 'assets/site-3.css']),
+    [`${SITE}/`, `${SITE}/chores`, `${SITE}/el/`, `${SITE}/el/faq`]);
 });
