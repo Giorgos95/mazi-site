@@ -41,11 +41,11 @@ for (const { path, file } of GREEK) {
     assert.doesNotMatch(html, /cozi|familywall|any\.?do|todoist|google calendar|apple calendar|ημερολόγιο (της )?(google|apple)|bring!|ourhome|out ?of ?milk|trello|notion|viber|whatsapp|messenger/i);
   });
 
-  // The English link, the brand, the stores and the platforms are the only
+  // The links to the English page, the brand, the stores and the platforms are the only
   // Latin words a Greek reader should meet.
   test(`${path}: no English left behind`, () => {
     const body = html.slice(html.indexOf('<body>')).replace(/<script[\s\S]*?<\/script>|<!--[\s\S]*?-->|<svg[\s\S]*?<\/svg>/g, ' ')
-      .replace(/<a [^>]*lang="en"[^>]*>English<\/a>/, ' ');
+      .replace(/<a [^>]*lang="en"[^>]*>(English|EN)<\/a>/g, ' ');
     const text = [body.replace(/<[^>]*>/g, ' '), ...[...body.matchAll(/\b(?:alt|aria-label)="([^"]*)"/g)].map((m) => m[1])].join(' ')
       .replace(/support@meetmazi\.com|&amp;/g, ' ');
     const latin = new Set(text.match(/[A-Za-zí]{2,}/g));
@@ -118,20 +118,52 @@ test('nothing on the Greek pages falls back to a system font', async () => {
   }
 });
 
-// The Greek menu is longer than the English one; these are the widths where
-// the header is tightest (site.test.mjs has 360 and 1280).
-test('the header fits the narrowest phone and an upright tablet', async () => {
-  for (const { path } of GREEK) {
+// Each page that has a twin in the other language, and the button that leads there.
+const TWINS = GREEK.flatMap(({ path }) => { const en = path === '/el/' ? '/' : path.slice(3); return [[en, path, 'ΕΛ', 'Ελληνικά'], [path, en, 'EN', 'English']]; });
+
+// The header holds the most here: the menu, the language button, the switch
+// and the app button. Nothing may touch or leave the page's margins.
+test('the header fits every width, in both languages', async () => {
+  for (const [path] of TWINS) {
     await withPage(path, { width: 320, height: 800, reducedMotion: true }, async (page) => {
       await page.eval('document.fonts.ready.then(() => 1)');
-      for (const width of [320, 340, 720, 768, 820]) {
+      for (const width of [320, 340, 359, 360, 375, 389, 390, 412, 719, 720, 779, 780, 820, 899, 900, 1024]) {
         await page.send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false });
-        const [scroll, button] = await page.eval(`[document.documentElement.scrollWidth, document.querySelector('.get-btn').getBoundingClientRect().right]`);
-        assert.ok(scroll <= width, `${path} at ${width}px scrolls sideways to ${scroll}px`);
-        assert.ok(button <= width - 8, `${path} at ${width}px: the button ends at ${button.toFixed(0)}px`);
+        const at = await page.eval(`(() => {
+          const boxes = [...document.querySelector('.top').children].map((el) => el.getBoundingClientRect()).filter((r) => r.width);
+          return { scroll: document.documentElement.scrollWidth, end: boxes.at(-1).right, gap: Math.min(...boxes.slice(1).map((r, i) => r.left - boxes[i].right)) };
+        })()`);
+        assert.ok(at.scroll <= width, `${path} at ${width}px scrolls sideways to ${at.scroll}px`);
+        assert.ok(at.end <= width - 19.5, `${path} at ${width}px: the header ends at ${at.end.toFixed(1)}px`);
+        assert.ok(at.gap >= 7.5, `${path} at ${width}px: two things in the header are ${at.gap.toFixed(1)}px apart`);
       }
     });
   }
+});
+
+test('the language button opens the same page in the other language, and night stays on', async () => {
+  for (const [path, twin, label, name] of TWINS) {
+    await withPage(path, { width: 390, height: 800, reducedMotion: true }, async (page) => {
+      const button = await page.eval(`(() => { const all = document.querySelectorAll('.top .lang'), a = all[0], r = a.getBoundingClientRect();
+        return { count: all.length, text: a.textContent, name: a.getAttribute('aria-label'), lang: a.lang, size: Math.min(r.width, r.height) }; })()`);
+      assert.deepEqual({ ...button, size: button.size >= 24 }, { count: 1, text: label, name, lang: label === 'EN' ? 'en' : 'el', size: true }, path);
+      await page.click('#theme-switch');
+      await page.click('.top .lang');
+      let at;
+      for (let i = 0; i < 40 && !(at?.path === twin && at.ready); i++) {
+        await sleep(50);
+        at = await page.eval(`({ path: location.pathname, ready: document.readyState === 'complete', theme: document.documentElement.dataset.theme })`).catch(() => null);
+      }
+      assert.equal(at?.path, twin, path);
+      assert.equal(at.theme, 'night', `${path}: night was lost on the way to ${twin}`);
+      await page.eval('localStorage.clear()');
+    });
+  }
+});
+
+test('a page with no twin has no language button', () => {
+  const twins = TWINS.map(([path]) => path);
+  for (const { path, file } of PAGES) assert.equal(/class="lang"/.test(read(file)), twins.includes(path), path);
 });
 
 test('the chat sorts itself in Greek, and goes back', async () => {

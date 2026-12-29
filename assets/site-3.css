@@ -4,7 +4,7 @@
 
    The name carries a number because _headers lets browsers keep /assets/*
    for a day and then use the old copy for up to a week: a change that must
-   reach every visitor at once goes in a new file, site-2.css. */
+   reach every visitor at once goes in a new file, site-4.css. */
 
 
 /* ---------- Fonts ---------- */
@@ -159,6 +159,25 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outlin
   .brand { margin-right: auto; }
 }
 
+
+/* ---------- Language button ---------- */
+
+/* The same page in the other language, on the pages that have both (their
+   header is .top.langs). It says where it goes, as tall as the switch. */
+.lang {
+  flex: none; display: grid; place-items: center; width: 36px; height: 34px;
+  font-weight: 700; font-size: 0.85rem; line-height: 1; text-decoration: none;
+  color: var(--fg); background: var(--card);
+  border: 2.5px solid var(--line); border-radius: 999px; box-shadow: 2px 3px 0 var(--line);
+  transition: transform .12s, box-shadow .12s, background-color .7s, border-color .7s;
+}
+.lang:hover { transform: translate(-1px, -1px); box-shadow: 3px 4px 0 var(--line); }
+.lang:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--line); }
+/* Where it would not fit, the word Mazí gives way: the icon beside it says it
+   too, and screen readers still read the word. */
+@media (max-width: 389.98px), (min-width: 720px) and (max-width: 779.98px) {
+  .langs .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 
 /* ---------- Day/night switch ---------- */
 

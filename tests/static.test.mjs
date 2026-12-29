@@ -9,9 +9,10 @@ import { baseline, mainBlocks, hrefs, readFile as read } from './baseline.mjs';
 import { PAGES, BOOT } from './pages.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-// site-1.css became site-2.css on 2026-11-05: browsers keep /assets/* for a day,
+// site-1.css became site-2.css on 2026-11-05, and site-3.css with the language
+// button (2026-12-29): browsers keep /assets/* for a day,
 // so a stylesheet change that must reach every visitor at once gets a new name.
-const STYLESHEET = '<link rel="stylesheet" href="/assets/site-2.css">';
+const STYLESHEET = '<link rel="stylesheet" href="/assets/site-3.css">';
 
 // Text the redesign dropped on purpose (see the spec): the homepage's
 // self-ticking list card and its "At home in light and dark" section.
@@ -179,7 +180,7 @@ for (const { file, lang } of PAGES) {
     assert.ok(at >= 0, 'the boot script is missing');
     assert.equal(html.indexOf(BOOT, at + 1), -1, 'the boot script appears twice');
     const sheet = html.indexOf(STYLESHEET);
-    assert.ok(sheet >= 0, 'site-2.css is not linked');
+    assert.ok(sheet >= 0, 'site-3.css is not linked');
     assert.ok(at < sheet, 'the boot script comes after the stylesheet');
   });
 
@@ -280,7 +281,7 @@ for (const { file, lang } of PAGES) {
   });
 }
 
-const css = () => read('assets/site-2.css').replace(/\/\*[\s\S]*?\*\//g, '');
+const css = () => read('assets/site-3.css').replace(/\/\*[\s\S]*?\*\//g, '');
 const declarations = (block) => block.split(';').map((d) => d.trim().replace(/\s*:\s*/, ': ')).filter(Boolean);
 
 // Every page opens in day, whatever the visitor's system is set to; night
@@ -297,7 +298,7 @@ test('nothing follows the system dark setting', () => {
   assert.equal([...css().matchAll(/:root\[data-theme="night"\]\s*\{([^}]*)\}/g)].length, 1, 'one :root[data-theme="night"] block');
 });
 
-test('site-2.css: the colours are the agreed ones', () => {
+test('site-3.css: the colours are the agreed ones', () => {
   const tokens = (block) => Object.fromEntries(declarations(block)
     .filter((d) => d.startsWith('--')).map((d) => d.split(': ')).map(([k, v]) => [k, v.toLowerCase()]));
   const day = tokens(css().match(/(?:^|\})\s*:root\s*\{([^}]*)\}/)[1]);

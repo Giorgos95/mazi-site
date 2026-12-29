@@ -365,7 +365,7 @@ export function setupSorter() {
 // they are measured in the fallback font instead.
 function fontsReady() {
   if (!document.fonts?.load) return Promise.resolve();
-  // Greek letters come from a file of their own (site-el-1.css), so the load
+  // Greek letters come from a file of their own (site-el-2.css), so the load
   // asks for the very letters this page draws.
   const letters = [...document.querySelectorAll('[data-letter]')].map((el) => el.dataset.letter).join('');
   return document.fonts.load('600 150px Fredoka', letters).catch(() => {}).then(() => document.fonts.ready);

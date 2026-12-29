@@ -27,7 +27,7 @@
 <script>(function(d){var t;try{t=localStorage.getItem('mazi-theme')}catch(e){}d.dataset.theme=t==='night'?'night':'day';d.classList.add('js')})(document.documentElement)</script>
 <link rel="preload" href="/assets/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/atkinson-hyperlegible-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site-2.css">
+<link rel="stylesheet" href="/assets/site-3.css">
 <script type="module" src="/assets/site-2.js"></script>
 <link rel="modulepreload" href="/assets/mascot-2.js">
 <script type="application/ld+json">
@@ -117,9 +117,10 @@
 </head>
 <body>
 
-<header class="top">
+<header class="top langs">
   <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="40" height="40"><span>Mazí</span></a>
   <nav class="nav" aria-label="Mazí"><a href="/shopping-list">Shopping</a><a href="/chores">Tasks</a><a href="/family-calendar">Calendar</a><a href="/meal-planner">Meals</a><a href="/faq">FAQ</a></nav>
+  <a class="lang" href="/el/family-calendar" lang="el" hreflang="el" aria-label="Ελληνικά">ΕΛ</a>
   <button class="switch" id="theme-switch" type="button" aria-label="Night colours" aria-pressed="false"></button>
   <a class="get-btn" href="#get">Get the app</a>
 </header>
