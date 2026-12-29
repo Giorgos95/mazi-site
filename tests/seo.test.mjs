@@ -203,7 +203,7 @@ for (const [slug, sources] of [
   const html = read(`${slug}.html`);
   const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October',
     'November', 'December'];
-  const [, day, month, year] = text(html.match(/<p class="updated">([\s\S]*?)<\/p>/)[1]).match(/read on (\d{1,2}) (\w+) (\d{4})/);
+  const [, day, month, year] = text(html.match(/<p class="(?:note )?updated">([\s\S]*?)<\/p>/)[1]).match(/read on (\d{1,2}) (\w+) (\d{4})/);
   const read_ = `${year}-${String(months.indexOf(month) + 1).padStart(2, '0')}-${day.padStart(2, '0')}`;
   const page = jsonld(html)[0]['@graph'].find((n) => n['@id'] === `${SITE}/${slug}#page`);
   assert.equal(page.dateModified, read_);

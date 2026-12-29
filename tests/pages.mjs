@@ -12,7 +12,7 @@ export const PAGES = [
   { path: '/family-calendar', file: 'family-calendar.html', kind: 'feature', pose: 'awake', prop: 'thoughts' },
   { path: '/faq', file: 'faq.html', kind: 'faq', pose: 'surprised' },
   { path: '/cozi-alternative', file: 'cozi-alternative.html', kind: 'compare', pose: 'cheeky' },
-  { path: '/maple-alternative', file: 'maple-alternative.html', kind: 'compare', pose: 'wave' },
+  { path: '/maple-alternative', file: 'maple-alternative.html', kind: 'feature', pose: 'wave' },
   { path: '/join', file: 'join.html', kind: 'join', pose: 'wave' },
   { path: '/santa', file: 'santa.html', kind: 'join', pose: 'joy' },
   { path: '/nope/deeper', file: '404.html', kind: '404', pose: 'dizzy' },

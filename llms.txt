@@ -48,7 +48,7 @@ In the App Store and on Google Play it is listed as "Mazi: Shared Family Organiz
 - [Family calendar](https://meetmazi.com/family-calendar): events, colours, repeats and reminders
 - [Questions](https://meetmazi.com/faq): what Mazí is, the trial, the subscription, how households and invites work, offline use, and privacy
 - [Mazí and Cozi](https://meetmazi.com/cozi-alternative): Mazí and Cozi side by side, with where Cozi does more, its details dated and linked to cozi.com
-- [Moving from Maple](https://meetmazi.com/maple-alternative): Maple closes on 31 December 2026; what to save first, what Mazí does, and how to move
+- [Moving from Maple](https://meetmazi.com/maple-alternative): Maple closes on 31 December 2026; what a household gets with Mazí, how to move, and who to ask about bringing Maple data over
 
 ## Pages in Greek
 
