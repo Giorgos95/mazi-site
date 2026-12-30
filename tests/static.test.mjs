@@ -144,6 +144,25 @@ const PRICE_AND_PRIVACY = {
 };
 for (const [file, blocks] of Object.entries(PRICE_AND_PRIVACY)) REMOVED[file] = [...(REMOVED[file] ?? []), ...blocks];
 
+// 2026-12-30: iPhone 1.2.7 is live with the start now offer and Lifetime, so
+// nothing is on Android alone any more. "At least 14 days" is true on both:
+// a household the offer does not apply to still gets 30.
+const BOTH_STORES = {
+  'faq.html': [
+    'No. Mazí has a free trial with every feature unlocked, 14 days on Android and 30 days on iPhone, and after that it needs a subscription. There is no free plan, and there are no ads.',
+    'A monthly plan and a yearly plan, after the free trial, and one covers the whole household. In the US the yearly plan is $29.99, which comes to $2.50 a month, and the monthly plan is $3.49, on the App Store and Google Play. Prices differ by country, and the app shows yours before you subscribe. On Android there is also Lifetime: one payment instead of a subscription, at the price the app shows.',
+    'One payment through Google Play instead of a subscription. Nothing renews, and there is nothing to cancel. It covers the whole household the way a subscription does, and it covers the family organizer as it is sold: the shopping list, tasks, calendar, kitchen and reminders. It lasts for as long as Mazí is offered. It is on Android for now, and the terms have the details.',
+    'No. The trial starts when you create your account, needs no payment details, and never turns into a paid subscription by itself. On Android you can also start a plan during the trial: nothing is paid that day, the first payment is a month later on the date Google Play shows, and the plan renews from then unless you cancel it in Google Play first. We remind you three days before.'],
+  'maple-alternative.html': [
+    'The trial has every feature and needs no card: 14 days on Android, 30 on iPhone. After that, one subscription covers the whole household, up to eight people, and the people you invite pay nothing. In the US it is $29.99 a year, which comes to $2.50 a month, or $3.49 month to month. Prices differ by country, and the app shows yours before you subscribe. The questions page has the rest.'],
+  'el/faq.html': [
+    'Όχι. Το Mazí έχει δωρεάν δοκιμή με όλες τις λειτουργίες, 14 ημέρες στο Android και 30 ημέρες στο iPhone, και μετά χρειάζεται συνδρομή. Δεν υπάρχει δωρεάν έκδοση, και δεν υπάρχουν διαφημίσεις.',
+    'Μηνιαία και Ετήσια, μετά τη δωρεάν δοκιμή, και μία καλύπτει όλο το νοικοκυριό. Η τιμή διαφέρει ανά χώρα, και η εφαρμογή σας δείχνει τη δική σας πριν γίνετε συνδρομητές. Στο Android υπάρχει και το Δια βίου: μία πληρωμή αντί για συνδρομή, στην τιμή που δείχνει η εφαρμογή.',
+    'Μία πληρωμή μέσω του Google Play αντί για συνδρομή. Δεν ανανεώνεται τίποτα, και δεν υπάρχει κάτι να ακυρώσετε. Καλύπτει όλο το νοικοκυριό όπως και μια συνδρομή, και καλύπτει την εφαρμογή όπως πωλείται: τη λίστα για ψώνια, τις εργασίες, το ημερολόγιο, την κουζίνα και τις υπενθυμίσεις. Ισχύει για όσο προσφέρεται το Mazí. Προς το παρόν υπάρχει στο Android, και οι λεπτομέρειες είναι στους όρους χρήσης, στα αγγλικά.',
+    'Όχι. Η δοκιμή ξεκινά όταν δημιουργείτε τον λογαριασμό σας, δεν ζητά στοιχεία πληρωμής και δεν γίνεται ποτέ μόνη της συνδρομή επί πληρωμή. Στο Android μπορείτε και να ξεκινήσετε μια συνδρομή μέσα στη δοκιμή: εκείνη τη μέρα δεν πληρώνετε τίποτα, η πρώτη πληρωμή είναι έναν μήνα μετά, την ημερομηνία που δείχνει το Google Play, και από τότε η συνδρομή ανανεώνεται, εκτός αν την ακυρώσετε νωρίτερα στο Google Play. Σας το υπενθυμίζουμε 3 μέρες πριν.'],
+};
+for (const [file, blocks] of Object.entries(BOTH_STORES)) REMOVED[file] = [...(REMOVED[file] ?? []), ...blocks];
+
 // Which store a link goes to, tagged or not.
 function storeOf(href) {
   if (href.startsWith('https://play.google.com/store/apps/details?id=com.mazi.family')) return 'play';
